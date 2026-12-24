@@ -36,5 +36,5 @@ jobs:
           SHARE=$(curl -sf -X POST $B/api/bouquets/$BID/send -H "Authorization: Bearer $TOKEN" \
             | python3 -c "import json,sys;print(json.load(sys.stdin)['share_token'])")
           curl -sf $B/api/shared/$SHARE | grep -q '"note":"hi"'
-          curl -sf $B/ | grep -q "For Mum"
+          curl -sf $B/ | grep -q "送给爱人"
           echo "smoke OK"
