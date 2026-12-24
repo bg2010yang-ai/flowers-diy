@@ -108,7 +108,13 @@
   .paper-front.blush img { filter:hue-rotate(-32deg) saturate(.75) brightness(1.22); }
   .paper-front.linen img { filter:saturate(.45) brightness(1.28); }
   .paper-front.clear img { filter:saturate(.25) brightness(1.45) opacity(.82); }
-  .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
+  .stage.wrapped .vase-wrap, .stage.wrapped .vase-front, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
+  .vase-front {
+    position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
+    width:158px; height:180px; z-index:6; pointer-events:none;
+    clip-path:polygon(0 16%, 100% 16%, 100% 100%, 0 100%);
+  }
+  .vase-front img { width:100%; height:100%; object-fit:contain; }
   .stage.wrapped .stem { bottom:264px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
@@ -289,6 +295,7 @@
       <div class="bouquet" id="bouquet"></div>
       <div class="shadow"></div>
       <div class="vase-wrap" id="vaseWrap" title="点一下换花瓶"></div>
+      <div class="vase-front" id="vaseFront"></div>
       <div class="paper" id="paper"></div>
       <div class="paper-front" id="paperFront"></div>
       <button class="again" id="againBtn">再送一束 💐</button>
@@ -495,9 +502,9 @@ function layout() {
   const n = stems.length;
   [...$('bouquet').children].forEach((el,i) => {
     const t = n === 1 ? 0 : (i/(n-1) - .5);            // -0.5 .. 0.5 across the bunch
-    const spread = Math.min(52, 12 + n*5);               // bases stay in the vase mouth
+    const spread = Math.min(40, 10 + n*4);               // bases stay in the vase mouth
     const x = t * spread;
-    const rot = t * 38;                                  // heads fan out by lean
+    const rot = t * 30;                                  // heads fan out by lean
     const depth = 1 - Math.abs(t) * .16;                 // centre stems taller, edges lower
     const h = 272 * (FLOWER_SCALE[el.dataset.id] || 1) * depth;
     el.style.height = Math.round(h) + 'px';
@@ -535,6 +542,7 @@ function addStem(f, quiet=false) {
 
 function renderVase() {
   $('vaseWrap').innerHTML = `<img src="assets/vase-${VASES[vaseIdx].slug}.webp" alt="${VASES[vaseIdx].name}">`;
+  $('vaseFront').innerHTML = `<img src="assets/vase-${VASES[vaseIdx].slug}.webp" alt="">`;
   $('vaseBtn').innerHTML = `<img src="assets/vase-${VASES[(vaseIdx+1)%VASES.length].slug}.webp" alt="换花瓶">`;
 }
 function cycleVase() {
