@@ -48,7 +48,7 @@
   .stage { flex:1; position:relative; order:2; min-height:0; }
   .bouquet { position:absolute; inset:0; z-index:1; }
   .stem {
-    position:absolute; left:50%; bottom:118px; width:92px; height:258px; margin-left:-46px;
+    position:absolute; left:50%; bottom:86px; width:92px; height:272px; margin-left:-46px;
     transform-origin:50% 100%; pointer-events:none;
   }
   .stem img {
@@ -82,11 +82,11 @@
   /* wrapped state */
   .paper {
     position:absolute; left:50%; bottom:0; transform:translateX(-50%) translateY(30px) scale(.9);
-    width:264px; height:330px; z-index:6; opacity:0; pointer-events:none;
+    width:256px; height:320px; z-index:6; opacity:0; pointer-events:none;
     transition:all .6s cubic-bezier(.34,1.3,.64,1);
   }
   .stage.wrapped .bouquet {
-    transform:scale(.7) translateY(-6px); transform-origin:50% 100%;
+    transform:scale(.76); transform-origin:50% 100%;
     transition:transform .6s cubic-bezier(.34,1.3,.64,1);
   }
   .paper img { width:100%; height:100%; object-fit:contain; object-position:50% 100%;
@@ -96,7 +96,7 @@
   .paper.clear img { filter:saturate(.25) brightness(1.45) opacity(.82) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
   .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
-  .stage.wrapped .stem { bottom:246px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+  .stage.wrapped .stem { bottom:292px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
   .bar {
@@ -475,16 +475,16 @@ FLOWERS.forEach(f => {
 
 function price() { return stems.length ? WRAP_FEE + stems.reduce((s,f)=>s+f.price,0) : 0; }
 
-const FLOWER_SCALE = { tulip:.8, daisy:.78, sunflower:.82, hydrangea:.84, peony:.88, dahlia:.88, lily:.88, carnation:.9, ranunculus:.9, anemone:.9, poppy:.88, iris:.92, sakura:.95, craspedia:1.02, lavender:1.02, delphinium:1.04, eucalyptus:1.0, jasmine:.95, babysbreath:.98, rose:.92 };
+const FLOWER_SCALE = { tulip:.8, daisy:.9, sunflower:.82, hydrangea:.84, peony:.88, dahlia:.88, lily:.88, carnation:.9, ranunculus:.9, anemone:.9, poppy:.88, iris:.92, sakura:.95, craspedia:1.02, lavender:1.02, delphinium:1.04, eucalyptus:1.0, jasmine:.95, babysbreath:.98, rose:.92 };
 function layout() {
   const n = stems.length;
   [...$('bouquet').children].forEach((el,i) => {
     const t = n === 1 ? 0 : (i/(n-1) - .5);            // -0.5 .. 0.5 across the bunch
-    const spread = Math.min(168, 34 + n*18);            // total fan width, px
+    const spread = Math.min(52, 12 + n*5);               // bases stay in the vase mouth
     const x = t * spread;
-    const rot = t * 30;                                  // gentle outward lean
+    const rot = t * 38;                                  // heads fan out by lean
     const depth = 1 - Math.abs(t) * .16;                 // centre stems taller, edges lower
-    const h = 252 * (FLOWER_SCALE[el.dataset.id] || 1) * depth;
+    const h = 272 * (FLOWER_SCALE[el.dataset.id] || 1) * depth;
     el.style.height = Math.round(h) + 'px';
     el.style.transform = `translateX(${x.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
     el.style.setProperty('--rot', rot + 'deg');
