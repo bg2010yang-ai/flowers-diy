@@ -226,6 +226,12 @@ const server = createServer(async (req, res) => {
       for (const it of items) (grouped[it.kind] ||= []).push(it);
       return json(res, 200, grouped);
     }
+    if (path === '/api/auth/guest' && req.method === 'POST') {
+      const { nickname } = await readBody(req);
+      const user = { id: id('u_'), nickname: String(nickname || 'Guest').slice(0, 40) };
+      db.prepare('INSERT INTO users (id,nickname) VALUES (?,?)').run(user.id, user.nickname);
+      return json(res, 200, { token: issueToken(user), user: publicUser(user) });
+    }
     if (path === '/api/auth/email-code' && req.method === 'POST') return emailCode(req, res);
     if (path === '/api/auth/email' && req.method === 'POST') return emailLogin(req, res);
     if (path === '/api/auth/wechat-mini' && req.method === 'POST') return wechatMiniLogin(req, res);
