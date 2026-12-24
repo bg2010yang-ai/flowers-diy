@@ -29,7 +29,7 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color(0xfaf6ef);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
-camera.position.set(0,.6,5.2);
+camera.position.set(0,.5,6.4);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.enableDamping=true; controls.autoRotate=true; controls.autoRotateSpeed=1.0;
 controls.minDistance=2; controls.maxDistance=9; controls.target.set(0,.2,0);
@@ -95,15 +95,15 @@ new GLTFLoader().load('rose.glb',g=>{
   const size=box.getSize(new THREE.Vector3());
   const center=box.getCenter(new THREE.Vector3());
   const layout=[
-    {x:0,z:.05,tilt:0,ry:0,h:2.15},{x:-.42,z:.18,tilt:.34,ry:1.2,h:1.95},
-    {x:.42,z:.18,tilt:-.34,ry:2.4,h:1.95},{x:-.3,z:-.3,tilt:.26,ry:3.6,h:2.05},
-    {x:.3,z:-.3,tilt:-.26,ry:4.8,h:2.05},{x:0,z:-.48,tilt:.1,ry:5.6,h:2.2},
-    {x:-.58,z:-.12,tilt:.48,ry:.6,h:1.8},{x:.58,z:-.12,tilt:-.48,ry:3.0,h:1.8}];
+    {x:0,z:.05,tilt:0,ry:0,h:2.62},{x:-.42,z:.18,tilt:.34,ry:1.2,h:2.38},
+    {x:.42,z:.18,tilt:-.34,ry:2.4,h:2.38},{x:-.3,z:-.3,tilt:.26,ry:3.6,h:2.50},
+    {x:.3,z:-.3,tilt:-.26,ry:4.8,h:2.50},{x:0,z:-.48,tilt:.1,ry:5.6,h:2.68},
+    {x:-.58,z:-.12,tilt:.48,ry:.6,h:2.20},{x:.58,z:-.12,tilt:-.48,ry:3.0,h:2.20}];
   for(const L of layout){
     const m=proto.clone(true);
     const k=L.h/size.y;
     m.scale.setScalar(k);
-    m.position.set(L.x-center.x*k,-1.55-(box.min.y)*k,L.z-center.z*k);
+    m.position.set(L.x-center.x*k,-1.35-(box.min.y)*k,L.z-center.z*k);
     const pivot=new THREE.Group();
     pivot.position.set(L.x,-.2,L.z);
     m.position.sub(pivot.position);
@@ -123,7 +123,7 @@ renderer.domElement.addEventListener('click',ev=>{
   if(ray.intersectObject(card,true).length){
     cardFocus=!cardFocus; controls.autoRotate=false;
     if(cardFocus){camera.position.set(.62,.85,2.6);controls.target.set(.62,.78,.55);}
-    else{camera.position.set(0,.6,5.2);controls.target.set(0,.2,0);}
+    else{camera.position.set(0,.5,6.4);controls.target.set(0,.2,0);}
   }
 });
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
