@@ -233,6 +233,11 @@ const server = createServer(async (req, res) => {
       return adminCatalog(req, res, req.method, decodeURIComponent(path.split('/')[4] || ''));
     const shared = path.match(/^\/api\/shared\/([\w-]+)(\/claim)?$/);
     if (shared && req.method === 'GET') return viewShared(res, shared[1]);
+    if (path === '/' || path.startsWith('/receive/')) {
+      const html = await readFile(join(ROOT, 'index.html'));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(html);
+    }
 
     const user = authUser(req);
     if (!user) return json(res, 401, { error: 'login required' });
@@ -248,11 +253,6 @@ const server = createServer(async (req, res) => {
     const send = path.match(/^\/api\/bouquets\/([\w-]+)\/send$/);
     if (send && req.method === 'POST') return sendBouquet(res, user, send[1]);
 
-    if (path === '/' || path.startsWith('/receive/')) {
-      const html = await readFile(join(ROOT, 'index.html'));
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(html);
-    }
     json(res, 404, { error: 'not found' });
   } catch (e) {
     console.error(e);
