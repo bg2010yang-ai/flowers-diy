@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>玫瑰 3D 验证</title>
+<style>
+  html,body{margin:0;height:100%;background:#faf6ef;font-family:-apple-system,"PingFang SC",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  .hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#8a7a63;font-size:14px;pointer-events:none}
+  .title{position:fixed;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#3a3226;font-size:18px;font-weight:700;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="app"></div>
+<div class="title">一枝玫瑰 · 3D 验证</div>
+<div class="hint">拖动旋转 · 双指缩放</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const app = document.getElementById('app');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+app.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfaf6ef);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, .1, 100);
+camera.position.set(0, .4, 4.2);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+controls.minDistance = 1.6; controls.maxDistance = 8;
+renderer.domElement.addEventListener('pointerdown', ()=>controls.autoRotate=false, {once:true});
+const key = new THREE.DirectionalLight(0xfff2e0, 2.2); key.position.set(2,3,3); scene.add(key);
+scene.add(new THREE.AmbientLight(0xffffff,.35));
+new GLTFLoader().load('rose.glb', g => {
+  const m = g.scene;
+  const box = new THREE.Box3().setFromObject(m);
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const k = 2.4 / Math.max(s.x,s.y,s.z);
+  m.scale.setScalar(k); m.position.sub(c.multiplyScalar(k));
+  scene.add(m);
+}, undefined, e => { document.querySelector('.hint').textContent = '模型加载失败：' + e.message; });
+addEventListener('resize', ()=>{ camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+renderer.setAnimationLoop(()=>{ controls.update(); renderer.render(scene,camera); });
+</script></body></html>
