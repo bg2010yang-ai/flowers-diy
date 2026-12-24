@@ -1,0 +1,58 @@
+name: Deploy
+
+# GitHub Actions is CI/CD, not a host: this workflow (a) publishes the static
+# demo to GitHub Pages and (b) triggers the Render service (the real server)
+# through its deploy hook. Set the RENDER_DEPLOY_HOOK_URL repository secret
+# (Render dashboard -> service -> Settings -> Deploy Hook) to enable (b);
+# without it that job is skipped. Render also auto-deploys on push by
+# default, in which case (b) is only a manual re-deploy button.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage static demo (index.html only)
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "RENDER_DEPLOY_HOOK_URL secret not set; skipping."
+            echo "Render auto-deploys on push once the service is connected."
+            exit 0
+          fi
+          curl -sf -X POST "$HOOK"
+          echo "Render deploy triggered."
