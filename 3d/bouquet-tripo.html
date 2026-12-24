@@ -23,7 +23,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35;
 app.appendChild(renderer.domElement);
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0xfaf6ef);
 const pmrem=new THREE.PMREMGenerator(renderer);
@@ -109,7 +109,7 @@ new GLTFLoader().load('rose-tripo.glb',g=>{
     m.position.sub(pivot.position);
     pivot.add(m); pivot.rotation.z=L.tilt; pivot.rotation.x=L.z*.35;
     m.rotation.y=L.ry;
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mt=>{if('metalness' in mt)mt.metalness=0;if('roughness' in mt)mt.roughness=.75;mt.envMapIntensity=1.35;});}});
     bouquet.add(pivot);
   }
 },undefined,e=>{document.querySelector('.hint').textContent='模型加载失败：'+e.message;});
