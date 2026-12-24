@@ -51,7 +51,24 @@
     position:absolute; left:50%; bottom:118px; width:120px; height:340px; margin-left:-60px;
     transform-origin:50% 100%; pointer-events:none;
   }
-  .stem svg { width:100%; height:100%; overflow:visible; }
+  .stem .head {
+    position:absolute; left:50%; top:0; width:118px; height:118px; margin-left:-59px;
+    object-fit:cover; object-position:50% 42%; border-radius:50%;
+    filter:drop-shadow(0 8px 10px rgba(60,45,20,.22));
+    -webkit-mask-image:radial-gradient(circle, #000 62%, transparent 71%);
+    mask-image:radial-gradient(circle, #000 62%, transparent 71%);
+  }
+  .stem .stemline {
+    position:absolute; left:50%; top:86px; bottom:0; width:6px; margin-left:-3px;
+    background:linear-gradient(90deg,#3f6136,#6d9a5c 45%,#466b3c);
+    border-radius:3px;
+  }
+  .stem .leaf {
+    position:absolute; width:44px; height:20px; background:linear-gradient(120deg,#5f8f52,#41663a);
+    border-radius:100% 4px 100% 4px;
+  }
+  .stem .leaf.l { left:8px; top:196px; transform:rotate(-32deg); }
+  .stem .leaf.r { right:8px; top:238px; transform:scaleX(-1) rotate(-32deg); }
   .stem.pop { animation:pop .55s cubic-bezier(.34,1.4,.64,1); }
   @keyframes pop {
     0% { transform:rotate(var(--rot)) translateY(46px) scale(.55); opacity:0; }
@@ -62,8 +79,9 @@
     position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
     width:150px; height:150px; z-index:5; cursor:pointer;
   }
-  .vase-wrap svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 14px 14px rgba(60,45,20,.18)); }
-  .vase-wrap.swap svg { animation:vswap .45s cubic-bezier(.34,1.4,.64,1); }
+  .vase-wrap img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 14px 14px rgba(60,45,20,.20)); }
+  .vase-wrap.swap img { animation:vswap .45s cubic-bezier(.34,1.4,.64,1); }
+  #vaseBtn img { width:34px; height:34px; object-fit:contain; }
   @keyframes vswap { 0%{transform:scale(.86) translateY(10px);} 100%{transform:scale(1) translateY(0);} }
   .shadow {
     position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
@@ -77,17 +95,21 @@
   /* wrapped state */
   .paper {
     position:absolute; left:50%; bottom:0; transform:translateX(-50%) translateY(30px) scale(.9);
-    width:280px; height:300px; z-index:6; opacity:0; pointer-events:none;
+    width:270px; height:338px; z-index:6; opacity:0; pointer-events:none;
     transition:all .6s cubic-bezier(.34,1.3,.64,1);
   }
   .stage.wrapped .bouquet {
-    transform:scale(.8); transform-origin:50% 100%;
+    transform:scale(.74) translateY(64px); transform-origin:50% 100%;
     transition:transform .6s cubic-bezier(.34,1.3,.64,1);
   }
-  .paper svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
+  .paper img { width:100%; height:100%; object-fit:contain; object-position:50% 100%;
+    filter:drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
+  .paper.blush img { filter:hue-rotate(-32deg) saturate(.75) brightness(1.22) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
+  .paper.linen img { filter:saturate(.45) brightness(1.28) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
+  .paper.clear img { filter:saturate(.25) brightness(1.45) opacity(.82) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
   .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
-  .stage.wrapped .stem { bottom:196px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+  .stage.wrapped .stem { bottom:150px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
   .bar {
@@ -108,6 +130,8 @@
     100% { transform:rotate(-14deg) translateY(0) scale(1.06); }
   }
   .round-btn.landed { animation:diceland .45s cubic-bezier(.34,1.8,.64,1); }
+  #diceBtn { background:transparent; box-shadow:none; padding:0; }
+  #diceBtn img { width:52px; height:52px; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(60,45,20,.25)); pointer-events:none; }
   @keyframes diceland {
     0% { transform:scale(1.35) rotate(10deg); }
     60% { transform:scale(.92); }
@@ -133,7 +157,7 @@
     box-shadow:inset 0 0 0 1.5px #eadfc9, 0 3px 10px rgba(60,45,20,.10);
     display:flex; align-items:center; justify-content:center;
   }
-  .pick .chip svg { width:46px; height:46px; overflow:visible; }
+  .pick .chip img { width:100%; height:100%; object-fit:cover; object-position:50% 42%; display:block; }
   .pick span { font-size:11px; line-height:1.2; color:#6f675c; font-weight:600; white-space:nowrap; }
 
   /* ---------- note / arrived ---------- */
@@ -272,7 +296,7 @@
     </div>
 
     <div class="bar" id="bar">
-      <button class="round-btn" id="diceBtn" aria-label="摇骰子添花">⚂</button>
+      <button class="round-btn" id="diceBtn" aria-label="摇骰子添花"><img src="assets/dice-3.webp" alt="骰子"></button>
       <div class="tray" id="tray"></div>
       <button class="round-btn" id="vaseBtn" aria-label="换花瓶">🏺</button>
     </div>
@@ -448,14 +472,14 @@ const WRAP_FEE = 14;
 
 $('avatar').innerHTML = AVATAR;
 $('avatar2').innerHTML = AVATAR;
-$('paper').innerHTML = PAPER;
+  $('paper').innerHTML = '<img src="assets/wrap-kraft.webp" alt="牛皮纸包装">';
 renderVase();
 
 /* tray */
 FLOWERS.forEach(f => {
   const b = document.createElement('button');
   b.className = 'pick';
-  b.innerHTML = `<span class="chip"><svg viewBox="14 22 92 92">${f.draw()}</svg></span><span>${f.name}</span>`;
+  b.innerHTML = `<span class="chip"><img src="assets/flower-${f.id}.webp" alt="${f.name}" loading="lazy"></span><span>${f.name}</span>`;
   b.onclick = () => addStem(f);
   $('tray').appendChild(b);
 });
@@ -492,7 +516,7 @@ function addStem(f, quiet=false) {
   stems.push(f);
   const el = document.createElement('div');
   el.className = 'stem pop';
-  el.innerHTML = `<svg viewBox="0 0 120 340">${f.draw()}</svg>`;
+  el.innerHTML = `<div class="stemline"></div><div class="leaf l"></div><div class="leaf r"></div><img class="head" src="assets/flower-${f.id}.webp" alt="">`;
   $('bouquet').appendChild(el);
   layout(); refresh();
   setTimeout(()=>el.classList.remove('pop'), 600);
@@ -500,7 +524,8 @@ function addStem(f, quiet=false) {
 }
 
 function renderVase() {
-  $('vaseWrap').innerHTML = `<svg viewBox="0 0 150 150">${VASES[vaseIdx].svg}</svg>`;
+  $('vaseWrap').innerHTML = `<img src="assets/vase-${VASES[vaseIdx].slug}.webp" alt="${VASES[vaseIdx].name}">`;
+  $('vaseBtn').innerHTML = `<img src="assets/vase-${VASES[(vaseIdx+1)%VASES.length].slug}.webp" alt="换花瓶">`;
 }
 function cycleVase() {
   if (stage !== 'pick') return;
@@ -513,7 +538,8 @@ function cycleVase() {
 $('vaseBtn').onclick = cycleVase;
 $('vaseWrap').onclick = cycleVase;
 
-const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+const DICE_FACES = [1,2,3,4,5,6].map(n => `assets/dice-${n}.webp`);
+DICE_FACES.forEach(src => { const i = new Image(); i.src = src; });
 let diceRolling = false;
 $('diceBtn').onclick = () => {
   if (stage !== 'pick' || diceRolling) return;
@@ -523,11 +549,11 @@ $('diceBtn').onclick = () => {
   const count = 1 + Math.floor(Math.random()*6);   // 1-6 点
   let ticks = 0;
   const spin = setInterval(() => {
-    btn.textContent = DICE_FACES[Math.floor(Math.random()*6)];
+    btn.querySelector('img').src = DICE_FACES[Math.floor(Math.random()*6)];
     if (++ticks < 11) return;
     clearInterval(spin);
     btn.classList.remove('rolling');
-    btn.textContent = DICE_FACES[count-1];          // 最终几点朝上
+    btn.querySelector('img').src = DICE_FACES[count-1]; // 最终几点朝上
     btn.classList.add('landed');
     toast(`摇出 ${count} 点，为她添 ${count} 枝花`);
     let i = 0;
@@ -636,6 +662,7 @@ function renderWrapChips() {
     `<button data-wrap="${w.slug}" class="${w.slug===selectedWrap?'sel':''}">${esc(w.name_zh || w.name)}</button>`).join('');
   $('wrapChips').querySelectorAll('button').forEach(b => b.onclick = () => {
     selectedWrap = b.dataset.wrap; renderWrapChips();
+    $('paper').className = 'paper ' + selectedWrap;
     $('sendBtn').textContent = '中午前送出';
   });
 }
@@ -775,7 +802,7 @@ async function showReceive(tok) {
     stems.forEach(f => {
       const el = document.createElement('div');
       el.className = 'stem pop';
-      el.innerHTML = `<svg viewBox="0 0 120 340">${f.draw()}</svg>`;
+      el.innerHTML = `<div class="stemline"></div><div class="leaf l"></div><div class="leaf r"></div><img class="head" src="assets/flower-${f.id}.webp" alt="">`;
       $('bouquet').appendChild(el);
     });
     const vaseIdxFound = VASES.findIndex(v =>
