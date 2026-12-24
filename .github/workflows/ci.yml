@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: |
+          node --check server/index.mjs
+          node --check server/seed.mjs
+      - name: Boot server and run the send/receive flow
+        env:
+          PORT: 3100
+          DB_PATH: /tmp/flowers-ci.db
+          DEV_AUTH: "1"
+        run: |
+          node server/index.mjs &
+          for i in $(seq 1 20); do curl -sf http://localhost:3100/api/health && break; sleep 0.5; done
+          B=http://localhost:3100
+          curl -sf $B/api/catalog | grep -q peony
+          TOKEN=$(curl -sf -X POST $B/api/auth/guest -H 'Content-Type: application/json' \
+            -d '{"nickname":"CI"}' | python3 -c "import json,sys;print(json.load(sys.stdin)['token'])")
+          BID=$(curl -sf -X POST $B/api/bouquets -H "Authorization: Bearer $TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d '{"stems":["peony","tulip"],"vase":"cobalt","wrap":"kraft","ribbon":"red","note":"hi"}' \
+            | python3 -c "import json,sys;print(json.load(sys.stdin)['id'])")
+          SHARE=$(curl -sf -X POST $B/api/bouquets/$BID/send -H "Authorization: Bearer $TOKEN" \
+            | python3 -c "import json,sys;print(json.load(sys.stdin)['share_token'])")
+          curl -sf $B/api/shared/$SHARE | grep -q '"note":"hi"'
+          curl -sf $B/ | grep -q "For Mum"
+          echo "smoke OK"
