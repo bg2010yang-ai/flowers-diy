@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>For Mum — send flowers to the people who matter</title>
+<title>送给爱人 — 一枝一枝，为她挑花</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body {
@@ -93,7 +93,7 @@
 
   /* ---------- flower bar ---------- */
   .bar {
-    flex:0 0 auto; padding:6px 14px 30px; display:flex; align-items:center; gap:8px; z-index:20;
+    flex:0 0 auto; padding:6px 14px 26px; display:flex; align-items:flex-end; gap:8px; z-index:20;
     transition:transform .45s ease, opacity .45s ease;
   }
   .bar.hidden { transform:translateY(130%); opacity:0; pointer-events:none; }
@@ -104,19 +104,21 @@
   }
   .round-btn:active { transform:scale(.9); }
   .tray {
-    flex:1; display:flex; gap:4px; overflow-x:auto; padding:8px 4px; scrollbar-width:none;
-    -webkit-overflow-scrolling:touch;
+    flex:1; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; padding:6px 4px 2px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
+    mask-image:linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
   }
   .tray::-webkit-scrollbar { display:none; }
   .pick {
-    flex:0 0 64px; height:76px; border:none; background:transparent; cursor:pointer; border-radius:18px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-    transition:background .2s, transform .15s; padding:4px 0;
+    flex:0 0 62px; height:84px; border:none; background:transparent; cursor:pointer; border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px;
+    transition:background .2s, transform .15s; padding:4px 0 6px; scroll-snap-align:start;
   }
   .pick:hover { background:rgba(255,255,255,.75); }
   .pick:active { transform:scale(.9); }
-  .pick svg { width:46px; height:46px; overflow:visible; }
-  .pick span { font-size:10px; color:#8a8378; font-weight:500; }
+  .pick svg { width:44px; height:52px; flex:0 0 52px; overflow:hidden; }
+  .pick span { font-size:11px; line-height:1.2; color:#6f675c; font-weight:600; white-space:nowrap; }
 
   /* ---------- note / arrived ---------- */
   .note-area { padding:10px 24px 0; display:none; }
@@ -156,7 +158,7 @@
 
   /* ---------- account sheet ---------- */
   .account-btn {
-    position:absolute; right:20px; bottom:118px; z-index:26; border:none; cursor:pointer;
+    position:absolute; right:20px; bottom:132px; z-index:26; border:none; cursor:pointer;
     background:#fff; color:#55504a; border-radius:999px; padding:9px 15px; font-size:13px;
     font-weight:600; box-shadow:0 4px 16px rgba(60,45,20,.14);
   }
@@ -226,42 +228,42 @@
       <div class="who" id="who">
         <div class="avatar" id="avatar"></div>
         <div>
-          <h1 id="title">For Mum</h1>
-          <p id="subtitle">Pick a flower to begin</p>
+          <h1 id="title">送给爱人</h1>
+          <p id="subtitle">挑一枝花，开始吧</p>
         </div>
       </div>
-      <button class="wrap-btn" id="wrapBtn">Wrap $0</button>
-      <button class="close-btn" id="closeBtn" aria-label="Back">✕</button>
+      <button class="wrap-btn" id="wrapBtn">打包花束</button>
+      <button class="close-btn" id="closeBtn" aria-label="返回">✕</button>
     </div>
 
     <div class="note-area" id="noteArea">
-      <textarea id="note" rows="3" maxlength="90" placeholder="Write her a note"></textarea>
+      <textarea id="note" rows="3" maxlength="90" placeholder="写给她的话"></textarea>
     </div>
 
     <div class="stage" id="stage">
-      <div class="empty-hint" id="emptyHint">Tap a flower below and watch<br>her bouquet grow, stem by stem.</div>
+      <div class="empty-hint" id="emptyHint">点一点下面的花，看花束<br>一枝一枝为她盛开。</div>
       <div class="bouquet" id="bouquet"></div>
       <div class="shadow"></div>
-      <div class="vase-wrap" id="vaseWrap" title="Tap to change vase"></div>
+      <div class="vase-wrap" id="vaseWrap" title="点一下换花瓶"></div>
       <div class="paper" id="paper"></div>
-      <button class="again" id="againBtn">Send more 💐</button>
+      <button class="again" id="againBtn">再送一束 💐</button>
       <div class="bubble-row" id="bubbleRow">
         <div class="avatar" id="avatar2"></div>
-        <div class="bubble">Oh, they&rsquo;re gorgeous! 💐</div>
+        <div class="bubble">哇，太美了！💐</div>
       </div>
     </div>
 
     <div class="bar" id="bar">
-      <button class="round-btn" id="diceBtn" aria-label="Surprise me">🎲</button>
+      <button class="round-btn" id="diceBtn" aria-label="随机来一把">🎲</button>
       <div class="tray" id="tray"></div>
-      <button class="round-btn" id="vaseBtn" aria-label="Change vase">🏺</button>
+      <button class="round-btn" id="vaseBtn" aria-label="换花瓶">🏺</button>
     </div>
 
     <div class="send-row" id="sendRow">
       <div class="wrap-chips" id="wrapChips" style="padding:0 0 12px"></div>
-      <button class="send-btn" id="sendBtn">Send by noon</button>
+      <button class="send-btn" id="sendBtn">中午前送出</button>
     </div>
-    <button class="account-btn" id="accountBtn">Sign in</button>
+    <button class="account-btn" id="accountBtn">登录</button>
     <div class="sheet" id="sheet"></div>
     <div class="toast" id="toast"></div>
   </div>
@@ -280,57 +282,93 @@ const stemLeaf = (c1='#4e7a45',c2='#5f8f52') => `
   <path d="M60 255 C82 245 94 228 96 208 C76 212 63 230 60 255Z" fill="${c2}"/>`;
 
 const FLOWERS = [
- { id:'peony', name:'Peony', price:6, draw:()=> stemLeaf()+`
+ { id:'peony', name:'牡丹', price:6, draw:()=> stemLeaf()+`
     ${ring(8,60,72,30,20,27,'#e86a4e')}${ring(7,60,72,19,16,21,'#f07f5f',1,.4)}
     ${ring(6,60,72,9,11,14,'#f79b7c',1,.2)}<circle cx="60" cy="72" r="8" fill="#f9b48f"/>
     ${ring(9,60,72,4,2.4,5,'#e8a13c')}` },
- { id:'dahlia', name:'Dahlia', price:5, draw:()=> stemLeaf()+`
+ { id:'dahlia', name:'大丽花', price:5, draw:()=> stemLeaf()+`
     ${ring(12,60,72,32,11,24,'#7c1d2e')}${ring(10,60,72,21,10,19,'#93263a',1,.3)}
     ${ring(8,60,72,11,8,13,'#a93448',1,.15)}<circle cx="60" cy="72" r="7" fill="#5e1422"/>` },
- { id:'delphinium', name:'Delphinium', price:5, draw:()=> stemLeaf()+`
+ { id:'delphinium', name:'飞燕草', price:5, draw:()=> stemLeaf()+`
     <path d="M60 130 C59 200 59 275 60 340" stroke="#55794c" stroke-width="5" fill="none"/>
     ${[[60,26,13],[44,48,14],[76,48,14],[40,74,15],[80,74,15],[46,100,15],[74,100,15],[60,112,14]]
       .map(([x,y,r])=>ring(5,x,y,r*.55,r*.42,r*.6,'#3f5fc4')+`<circle cx="${x}" cy="${y}" r="${r*.3}" fill="#dbe4ff"/>`).join('')}` },
- { id:'daisy', name:'Daisy', price:3, draw:()=> stemLeaf()+`
+ { id:'daisy', name:'小雏菊', price:3, draw:()=> stemLeaf()+`
     ${ring(13,60,72,26,8,24,'#ffffff')}${ring(13,60,72,20,7,18,'#f4efe2',1,.24)}
     <circle cx="60" cy="72" r="13" fill="#f2b63c"/><circle cx="60" cy="72" r="8" fill="#e8a13c"/>` },
- { id:'tulip', name:'Tulip', price:4, draw:()=> stemLeaf()+`
+ { id:'tulip', name:'郁金香', price:4, draw:()=> stemLeaf()+`
     <path d="M60 118 C40 105 32 78 36 46 C44 58 50 60 55 52 C57 42 58 34 60 28 C62 34 63 42 65 52 C70 60 76 58 84 46 C88 78 80 105 60 118Z" fill="#d92b3a"/>
     <path d="M60 118 C50 100 47 70 52 44 C56 58 58 60 60 52 C62 60 64 58 68 44 C73 70 70 100 60 118Z" fill="#e84555"/>` },
- { id:'rose', name:'Rose', price:6, draw:()=> stemLeaf()+`
+ { id:'rose', name:'玫瑰', price:6, draw:()=> stemLeaf()+`
     ${ring(7,60,72,27,19,24,'#e58bb0')}${ring(6,60,72,17,15,18,'#eda4c2',1,.5)}
     <path d="M60 52 a20 20 0 1 1 -14 34 a14 14 0 1 0 10-24 a8 8 0 1 1 -6 14" fill="none" stroke="#d96f9c" stroke-width="5" stroke-linecap="round"/>` },
- { id:'ranunculus', name:'Ranunculus', price:5, draw:()=> stemLeaf()+`
+ { id:'ranunculus', name:'洋牡丹', price:5, draw:()=> stemLeaf()+`
     ${ring(9,60,72,29,15,20,'#f6f1e4')}${ring(8,60,72,19,13,16,'#efe4cd',1,.4)}
     ${ring(7,60,72,10,9,11,'#e7d6b4',1,.2)}<circle cx="60" cy="72" r="5" fill="#d9c08d"/>` },
- { id:'anemone', name:'Anemone', price:5, draw:()=> stemLeaf()+`
+ { id:'anemone', name:'银莲花', price:5, draw:()=> stemLeaf()+`
     ${ring(7,60,72,27,17,25,'#8e6cc8')}${ring(7,60,72,18,13,18,'#a586d6',1,.45)}
     <circle cx="60" cy="72" r="11" fill="#2c2440"/>${ring(10,60,72,13,2,4,'#4a3d66')}` },
- { id:'craspedia', name:'Billy buttons', price:3, draw:()=> stemLeaf()+`
+ { id:'craspedia', name:'黄金球', price:3, draw:()=> stemLeaf()+`
     <circle cx="60" cy="66" r="24" fill="#f2c230"/>
     ${ring(14,60,66,17,4,4,'#e0a91e')}${ring(10,60,66,9,3.4,3.4,'#f7d354',1,.3)}
     <circle cx="60" cy="66" r="4" fill="#e8b52a"/>` },
- { id:'eucalyptus', name:'Eucalyptus', price:3, draw:()=>`
+ { id:'eucalyptus', name:'尤加利叶', price:3, draw:()=>`
     <path d="M60 340 C58 260 58 150 62 40" stroke="#7d9b84" stroke-width="4" fill="none" stroke-linecap="round"/>
     ${[[38,90,17],[84,74,18],[34,140,19],[88,124,20],[36,196,20],[86,180,19],[42,248,17],[80,234,16],[62,44,15]]
       .map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?'#93b39b':'#7fa38a'}" opacity=".92"/>`).join('')}` },
+ { id:'sunflower', name:'向日葵', price:5, draw:()=> stemLeaf()+`
+    ${ring(14,60,72,30,9,26,'#f7b731')}${ring(14,60,72,24,8,20,'#f9c74f',1,.22)}
+    <circle cx="60" cy="72" r="17" fill="#6b4423"/><circle cx="60" cy="72" r="11" fill="#7d5230"/>
+    ${ring(10,60,72,7,2.6,2.6,'#5a3a1e')}` },
+ { id:'lily', name:'百合', price:6, draw:()=> stemLeaf()+`
+    ${ring(6,60,72,26,13,30,'#fdfbf5')}${ring(6,60,72,18,10,22,'#f6e8ee',1,.52)}
+    ${ring(6,60,72,9,2,9,'#d98cb3')}<circle cx="60" cy="72" r="5" fill="#f2d38a"/>` },
+ { id:'carnation', name:'康乃馨', price:4, draw:()=> stemLeaf()+`
+    ${ring(11,60,72,27,14,20,'#f28bb4')}${ring(9,60,72,18,12,16,'#f6a8c6',1,.35)}
+    ${ring(7,60,72,9,9,11,'#f9c3d8',1,.2)}<circle cx="60" cy="72" r="5" fill="#e86a9c"/>` },
+ { id:'hydrangea', name:'绣球', price:6, draw:()=> stemLeaf()+`
+    ${[[42,54],[60,44],[78,54],[34,74],[52,68],[70,68],[86,74],[44,90],[62,88],[78,90],[60,106]]
+      .map(([x,y],i)=>ring(4,x,y,7,6.5,6.5,i%3?'#8fb7e8':'#b7a6e8')+`<circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/>`).join('')}` },
+ { id:'lavender', name:'薰衣草', price:4, draw:()=>`
+    <path d="M60 340 C58 270 58 190 60 120" stroke="#6d8a6b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M60 250 C40 240 30 224 28 206 C46 210 57 228 60 250Z" fill="#7fa38a"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>{const y=118-i*11,w=15-i*1.2;
+      return P(60-w/2,y,w/1.6,7,-35,'#8e6cc8')+P(60+w/2,y,w/1.6,7,35,'#a586d6');}).join('')}
+    <circle cx="60" cy="34" r="7" fill="#7c5cbf"/>` },
+ { id:'sakura', name:'樱花', price:5, draw:()=> stemLeaf()+`
+    ${[[44,52,15],[76,48,14],[60,78,17],[38,88,12],[84,86,12]]
+      .map(([x,y,r])=>ring(5,x,y,r*.55,r*.5,r*.62,'#f9c5d5')+`<circle cx="${x}" cy="${y}" r="${r*.22}" fill="#e86a9c"/>`).join('')}` },
+ { id:'iris', name:'鸢尾', price:5, draw:()=> stemLeaf()+`
+    ${P(42,52,13,26,-32,'#6a5acd')}${P(78,52,13,26,32,'#6a5acd')}${P(60,40,13,28,0,'#7d6fd6')}
+    ${P(38,92,16,24,-58,'#5748b8')}${P(82,92,16,24,58,'#5748b8')}${P(60,98,14,24,0,'#6656c9')}
+    <circle cx="60" cy="72" r="7" fill="#f2d38a"/>` },
+ { id:'poppy', name:'虞美人', price:4, draw:()=> stemLeaf()+`
+    ${ring(5,60,72,27,21,26,'#f2762e')}${ring(5,60,72,17,16,19,'#f98a4b',1,.6)}
+    <circle cx="60" cy="72" r="9" fill="#3a2c22"/>${ring(9,60,72,12,2,4,'#6b5a3e')}` },
+ { id:'jasmine', name:'茉莉', price:4, draw:()=> stemLeaf()+`
+    ${[[46,56,13],[74,52,12],[60,84,14],[40,92,10],[82,90,10]]
+      .map(([x,y,r])=>ring(5,x,y,r*.52,r*.42,r*.6,'#ffffff')+`<circle cx="${x}" cy="${y}" r="${r*.24}" fill="#f2d38a"/>`).join('')}` },
+ { id:'babysbreath', name:'满天星', price:3, draw:()=>`
+    <path d="M60 340 C58 280 56 220 48 160 M60 340 C62 275 66 215 76 155 M60 340 C60 270 60 205 60 140" stroke="#7d9b84" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    ${[[34,120],[52,96],[72,92],[90,118],[44,146],[64,128],[84,148],[58,70],[76,66]]
+      .map(([x,y])=>ring(5,x,y,5,4.4,4.4,'#ffffff')+`<circle cx="${x}" cy="${y}" r="1.8" fill="#f2d38a"/>`).join('')}` },
 ];
 
 const VASES = [
- { name:'Cobalt vase', svg:`
+ { name:'宝蓝花瓶', slug:'cobalt', svg:`
    <path d="M52 8 h46 l4 14 c26 12 40 34 40 62 c0 38 -30 62 -67 62 c-37 0 -67 -24 -67 -62 c0 -28 14 -50 40 -62 Z" fill="#2743c7"/>
    <path d="M52 8 h46 l2 8 H50 Z" fill="#1b2f96"/>
    <ellipse cx="48" cy="78" rx="13" ry="34" fill="#5b76e8" opacity=".55" transform="rotate(-14 48 78)"/>` },
- { name:'Terracotta vase', svg:`
+ { name:'陶土花瓶', slug:'terracotta', svg:`
    <path d="M56 6 h38 l3 26 c16 10 24 28 24 52 c0 36 -20 62 -46 62 c-26 0 -46 -26 -46 -62 c0 -24 8 -42 24 -52 Z" fill="#b06a45"/>
    <path d="M56 6 h38 l1.5 12 h-41 Z" fill="#8f5233"/>
    <path d="M33 66 h84 M31 84 h88" stroke="#96562f" stroke-width="4" opacity=".6"/>
    <ellipse cx="52" cy="92" rx="9" ry="34" fill="#cd8a5f" opacity=".6" transform="rotate(-8 52 92)"/>` },
- { name:'Cream vase', svg:`
+ { name:'奶油花瓶', slug:'cream', svg:`
    <path d="M54 10 h42 c2 18 8 26 16 38 c8 12 12 24 12 38 c0 34 -22 60 -49 60 c-27 0 -49 -26 -49 -60 c0 -14 4 -26 12 -38 c8 -12 14 -20 16 -38Z" fill="#efe6d4"/>
    <path d="M54 10 h42 l1 10 H53 Z" fill="#d9cbb0"/>
    ${[0,1,2,3,4,5].map(i=>`<path d="M${44+i*13} 44 v88" stroke="#ddd0b8" stroke-width="4" stroke-linecap="round"/>`).join('')}` },
- { name:'Sage vase', svg:`
+ { name:'鼠尾草花瓶', slug:'sage', svg:`
    <path d="M50 14 h50 l-4 22 c20 12 30 30 30 54 c0 32 -23 56 -51 56 c-28 0 -51 -24 -51 -56 c0 -24 10 -42 30 -54 Z" fill="#8ba888"/>
    <path d="M50 14 h50 l-1.5 10 h-47 Z" fill="#6d8a6b"/>
    <ellipse cx="50" cy="88" rx="11" ry="32" fill="#aec7ab" opacity=".6" transform="rotate(-12 50 88)"/>` },
@@ -393,17 +431,17 @@ function layout() {
 
 function refresh() {
   const n = stems.length;
-  $('subtitle').textContent = n === 0 ? 'Pick a flower to begin'
-    : `${n} stem${n>1?'s':''}, by noon`;
+  $('subtitle').textContent = n === 0 ? '挑一枝花，开始吧'
+    : `已选 ${n} 枝 · 中午前送到`;
   $('emptyHint').style.opacity = n ? 0 : 1;
   const btn = $('wrapBtn');
-  btn.textContent = `Wrap $${price()}`;
+  btn.textContent = '打包花束';
   btn.classList.toggle('show', n >= 2 && stage === 'pick');
 }
 
 function addStem(f, quiet=false) {
   if (stage !== 'pick' || stems.length >= 15) {
-    if (stems.length >= 15) toast('That bouquet is gloriously full');
+    if (stems.length >= 15) toast('这束花已经很丰盛啦');
     return;
   }
   stems.push(f);
@@ -459,7 +497,7 @@ $('wrapBtn').onclick = () => {
   $('who').style.visibility = 'hidden';
   $('noteArea').style.display = 'block';
   $('sendRow').style.display = 'block';
-  $('sendBtn').textContent = `Send by noon · $${price()}`;
+  $('sendBtn').textContent = '中午前送出';
   setTimeout(()=>$('note').focus(), 450);
 };
 $('closeBtn').onclick = () => {
@@ -484,10 +522,10 @@ function showArrived() {
   $('closeBtn').style.display = 'none';
   $('who').style.visibility = 'visible';
   $('stage').classList.remove('wrapped');
-  $('title').textContent = 'Arrived';
+  $('title').textContent = '送达啦';
   const now = new Date();
-  $('subtitle').textContent = 'Today, ' + now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
-  toast('Delivered 💐');
+  $('subtitle').textContent = '今天 ' + now.toLocaleTimeString('zh-CN', {hour:'numeric', minute:'2-digit'});
+  toast('已送达 💐');
   setTimeout(()=>{ $('bubbleRow').style.display = 'flex'; $('againBtn').style.display = 'block'; }, 700);
 };
 $('againBtn').onclick = () => {
@@ -496,7 +534,7 @@ $('againBtn').onclick = () => {
   $('bubbleRow').style.display = 'none';
   $('againBtn').style.display = 'none';
   $('bar').classList.remove('hidden');
-  $('title').textContent = 'For Mum';
+  $('title').textContent = '送给爱人';
   $('note').value = '';
   refresh();
 };
@@ -526,20 +564,19 @@ async function loadCatalog() {
     catalog = await api('/api/catalog');
     for (const f of catalog.flower || []) {
       const local = FLOWERS.find(x => x.id === f.slug);
-      if (local) { local.price = f.price_cents / 100; local.name = f.name; }
+      if (local) { local.price = f.price_cents / 100; local.name = f.name_zh || f.name; }
     }
     renderWrapChips(); refresh();
   } catch { /* standalone demo: keep built-in catalog */ }
 }
 function renderWrapChips() {
   const wraps = (catalog && catalog.wrap) ||
-    [{ slug:'kraft', name:'Kraft paper', price_cents:1400 }];
+    [{ slug:'kraft', name_zh:'牛皮纸', price_cents:1400 }];
   $('wrapChips').innerHTML = wraps.map(w =>
-    `<button data-wrap="${w.slug}" class="${w.slug===selectedWrap?'sel':''}">${esc(w.name)} $${w.price_cents/100}</button>`).join('');
+    `<button data-wrap="${w.slug}" class="${w.slug===selectedWrap?'sel':''}">${esc(w.name_zh || w.name)}</button>`).join('');
   $('wrapChips').querySelectorAll('button').forEach(b => b.onclick = () => {
     selectedWrap = b.dataset.wrap; renderWrapChips();
-    const w = wraps.find(x => x.slug === selectedWrap);
-    $('sendBtn').textContent = `Send by noon · $${stems.reduce((s,f)=>s+f.price,0) + (w ? w.price_cents/100 : WRAP_FEE)}`;
+    $('sendBtn').textContent = '中午前送出';
   });
 }
 async function loadMe() {
@@ -548,7 +585,7 @@ async function loadMe() {
   updateAccountBtn();
 }
 function updateAccountBtn() {
-  $('accountBtn').textContent = me ? `💐 ${me.nickname}` : 'Sign in';
+  $('accountBtn').textContent = me ? `💐 ${me.nickname}` : '登录';
 }
 
 /* ----- account sheet: login / my bouquets / received ----- */
@@ -558,32 +595,31 @@ $('accountBtn').onclick = () => me ? showMyBouquets() : showLogin();
 
 function showLogin() {
   openSheet(`
-    <h2>Sign in</h2>
-    <p class="sub">Save your bouquets and send them to someone you love.
-    WeChat login arrives with the mini program.</p>
-    <input id="li-email" type="email" placeholder="Email" autocomplete="email">
+    <h2>登录</h2>
+    <p class="sub">保存你包的花，送给心爱的她。微信登录会随小程序一起上线。</p>
+    <input id="li-email" type="email" placeholder="邮箱" autocomplete="email">
     <div class="row">
-      <input id="li-code" inputmode="numeric" placeholder="6-digit code">
-      <button id="li-send">Send code</button>
+      <input id="li-code" inputmode="numeric" placeholder="6 位验证码">
+      <button id="li-send">发送验证码</button>
     </div>
-    <input id="li-name" placeholder="Your name (shown to her)" autocomplete="name">
-    <button class="primary" id="li-go">Sign in</button>
-    <button class="ghost" id="li-guest">Continue as guest (name only)</button>
-    <button class="ghost" onclick="closeSheet()">Not now</button>`);
+    <input id="li-name" placeholder="你的名字（她会看到）" autocomplete="name">
+    <button class="primary" id="li-go">登录</button>
+    <button class="ghost" id="li-guest">游客模式（只填名字）</button>
+    <button class="ghost" onclick="closeSheet()">先不用</button>`);
   $('li-send').onclick = async () => {
     try {
       const r = await api('/api/auth/email-code', { method:'POST',
         body: JSON.stringify({ email: $('li-email').value.trim() }) });
-      if (r.dev_code) { $('li-code').value = r.dev_code; toast('Dev mode: code filled in'); }
-      else toast('Code sent 📩');
+      if (r.dev_code) { $('li-code').value = r.dev_code; toast('开发模式：验证码已自动填入'); }
+      else toast('验证码已发送 📩');
     } catch (e) { toast(e.message); }
   };
   $('li-guest').onclick = async () => {
     try {
       const r = await api('/api/auth/guest', { method:'POST',
-        body: JSON.stringify({ nickname: $('li-name').value.trim() || 'Guest' }) });
+        body: JSON.stringify({ nickname: $('li-name').value.trim() || '客人' }) });
       localStorage.setItem('fd_token', r.token); me = r.user; updateAccountBtn();
-      toast(`Welcome, ${me.nickname} 💐`);
+      toast(`欢迎你，${me.nickname} 💐`);
       if (pendingSend) { pendingSend = false; closeSheet(); handleSend(); }
       else if (receiveToken) { closeSheet(); showReceive(receiveToken); }
       else showMyBouquets();
@@ -595,7 +631,7 @@ function showLogin() {
         email: $('li-email').value.trim(), code: $('li-code').value.trim(),
         nickname: $('li-name').value.trim() || undefined }) });
       localStorage.setItem('fd_token', r.token); me = r.user; updateAccountBtn();
-      toast(`Welcome, ${me.nickname} 💐`);
+      toast(`欢迎你，${me.nickname} 💐`);
       if (pendingSend) { pendingSend = false; closeSheet(); handleSend(); }
       else if (receiveToken) { closeSheet(); showReceive(receiveToken); }
       else showMyBouquets();
@@ -603,25 +639,25 @@ function showLogin() {
   };
 }
 async function showMyBouquets() {
-  openSheet(`<h2>${esc(me.nickname)}'s flowers</h2><p class="sub">Loading…</p>`);
+  openSheet(`<h2>${esc(me.nickname)} 的花</h2><p class="sub">加载中…</p>`);
   try {
     const [mine, received] = await Promise.all([
       api('/api/bouquets/mine'), api('/api/bouquets/received')]);
     const item = (b, mine_) => `
       <div class="bq-item"><div>
-        <b>${b.snapshot.stems.length} stems</b> · $${b.total_cents/100} · ${esc(b.status)}
-        <small>${esc(b.note || (mine_ ? 'For ' + (b.recipient_name || 'someone') : 'Received with love'))}
+        <b>${b.snapshot.stems.length} 枝花</b> · ${esc({saved:'已保存',sent:'已送出',received:'她已收到'}[b.status] || b.status)}
+        <small>${esc(b.note || (mine_ ? '送给' + (b.recipient_name || '她') : '满满的心意'))}
         ${b.reply ? ' · “' + esc(b.reply) + '”' : ''}</small></div>
-        ${mine_ && b.share_token ? `<button data-share="${b.share_token}">Share</button>` : ''}
+        ${mine_ && b.share_token ? `<button data-share="${b.share_token}">分享</button>` : ''}
       </div>`;
     openSheet(`
-      <h2>${esc(me.nickname)}'s flowers</h2>
-      <p class="sub">Sent by you</p>
-      ${mine.length ? mine.map(b => item(b, true)).join('') : '<p class="sub">No bouquets yet — pick some flowers 🌸</p>'}
-      <p class="sub" style="margin-top:18px">Received</p>
-      ${received.length ? received.map(b => item(b, false)).join('') : '<p class="sub">Nothing received yet.</p>'}
-      <button class="ghost" id="li-out">Sign out</button>
-      <button class="ghost" onclick="closeSheet()">Close</button>`);
+      <h2>${esc(me.nickname)} 的花</h2>
+      <p class="sub">我送出的</p>
+      ${mine.length ? mine.map(b => item(b, true)).join('') : '<p class="sub">还没有花束，去挑几枝花吧 🌸</p>'}
+      <p class="sub" style="margin-top:18px">我收到的</p>
+      ${received.length ? received.map(b => item(b, false)).join('') : '<p class="sub">还没有收到花。</p>'}
+      <button class="ghost" id="li-out">退出登录</button>
+      <button class="ghost" onclick="closeSheet()">关闭</button>`);
     $('sheet').querySelectorAll('[data-share]').forEach(btn => btn.onclick = () =>
       shareLink(location.origin + '/receive/' + btn.dataset.share));
     $('li-out').onclick = () => {
@@ -630,36 +666,36 @@ async function showMyBouquets() {
   } catch (e) { toast(e.message); }
 }
 async function shareLink(url) {
-  try { await navigator.clipboard.writeText(url); toast('Share link copied 🔗'); }
-  catch { openSheet(`<h2>Send her this link</h2><div class="share-link">${esc(url)}</div>
-    <button class="ghost" onclick="closeSheet()">Close</button>`); }
+  try { await navigator.clipboard.writeText(url); toast('分享链接已复制 🔗'); }
+  catch { openSheet(`<h2>把这个链接发给她</h2><div class="share-link">${esc(url)}</div>
+    <button class="ghost" onclick="closeSheet()">关闭</button>`); }
 }
 
 /* ----- send flow ----- */
 async function handleSend() {
   if (API === null) return showArrived();           // standalone demo
   if (!me) { pendingSend = true; return showLogin(); }
-  $('sendBtn').textContent = 'Sending…';
+  $('sendBtn').textContent = '正在送出…';
   try {
     const b = await api('/api/bouquets', { method:'POST', body: JSON.stringify({
       stems: stems.map(f => f.id),
-      vase: VASES[vaseIdx].name.split(' ')[0].toLowerCase(),
+      vase: VASES[vaseIdx].slug,
       wrap: selectedWrap, ribbon: 'red',
-      note: $('note').value.trim(), recipient_name: 'Mum' }) });
+      note: $('note').value.trim(), recipient_name: '爱人' }) });
     const sent = await api(`/api/bouquets/${b.id}/send`, { method:'POST' });
     showArrived();
     setTimeout(() => openSheet(`
-      <h2>On its way 💐</h2>
-      <p class="sub">Saved under your name. Send her this link — she can open
-      it without signing in, and claim the bouquet after signing in.</p>
+      <h2>已经在路上啦 💐</h2>
+      <p class="sub">花束已保存在你的名下。把链接发给她——不用登录就能打开欣赏，
+      登录后可以收下这束花并回复你。</p>
       <div class="share-link">${esc(location.origin + sent.share_path)}</div>
-      <button class="primary" id="cp">Copy link</button>
-      <button class="ghost" onclick="closeSheet()">Done</button>`), 900);
+      <button class="primary" id="cp">复制链接</button>
+      <button class="ghost" onclick="closeSheet()">完成</button>`), 900);
     setTimeout(() => { const c = $('cp'); if (c) c.onclick = () =>
       shareLink(location.origin + sent.share_path); }, 950);
   } catch (e) {
     if (e.status === 401) { me = null; updateAccountBtn(); pendingSend = true; showLogin(); }
-    else { toast(e.message); $('sendBtn').textContent = 'Send by noon'; }
+    else { toast(e.message); $('sendBtn').textContent = '中午前送出'; }
   }
 }
 
@@ -670,8 +706,8 @@ async function showReceive(tok) {
     const b = await api('/api/shared/' + tok);
     stage = 'arrived';
     $('bar').classList.add('hidden');
-    $('title').textContent = 'For you 💐';
-    $('subtitle').textContent = `From ${b.sender.nickname}` +
+    $('title').textContent = '送给你的花 💐';
+    $('subtitle').textContent = `来自 ${b.sender.nickname}` +
       (b.note ? ` · “${b.note}”` : '');
     $('emptyHint').style.opacity = 0;
     stems = b.snapshot.stems.map(s => FLOWERS.find(f => f.id === s.slug) || FLOWERS[0]);
@@ -683,7 +719,7 @@ async function showReceive(tok) {
       $('bouquet').appendChild(el);
     });
     const vaseIdxFound = VASES.findIndex(v =>
-      v.name.split(' ')[0].toLowerCase() === (b.snapshot.vase || {}).slug);
+      v.slug === (b.snapshot.vase || {}).slug);
     if (vaseIdxFound >= 0) { vaseIdx = vaseIdxFound; renderVase(); }
     layout();
     if (b.status === 'received' && b.reply) {
@@ -691,23 +727,23 @@ async function showReceive(tok) {
       $('bubbleRow').style.display = 'flex';
     } else {
       setTimeout(() => openSheet(`
-        <h2>${esc(b.sender.nickname)} sent you flowers 🌹</h2>
-        <p class="sub">${b.note ? '“' + esc(b.note) + '”' : 'A bouquet, picked stem by stem for you.'}</p>
-        <input id="rc-reply" placeholder="Reply… (Oh, they're gorgeous!)">
-        <button class="primary" id="rc-claim">${me ? 'Keep these flowers' : 'Sign in to keep them'}</button>
-        <button class="ghost" onclick="closeSheet()">Just admire them</button>`), 800);
+        <h2>${esc(b.sender.nickname)} 送了你一束花 🌹</h2>
+        <p class="sub">${b.note ? '“' + esc(b.note) + '”' : '一枝一枝，亲自为你挑的。'}</p>
+        <input id="rc-reply" placeholder="回复他…（哇，太美了！）">
+        <button class="primary" id="rc-claim">${me ? '收下这束花' : '登录后收下它'}</button>
+        <button class="ghost" onclick="closeSheet()">先欣赏一下</button>`), 800);
       setTimeout(() => { const c = $('rc-claim'); if (c) c.onclick = async () => {
         if (!me) return showLogin();
         try {
           const r = await api(`/api/shared/${tok}/claim`, { method:'POST',
-            body: JSON.stringify({ reply: $('rc-reply').value.trim() || "Oh, they're gorgeous! 💐" }) });
+            body: JSON.stringify({ reply: $('rc-reply').value.trim() || '哇，太美了！💐' }) });
           document.querySelector('.bubble').textContent = r.reply;
           $('bubbleRow').style.display = 'flex';
-          closeSheet(); toast('Saved to your flowers 💐');
+          closeSheet(); toast('已收进你的花里 💐');
         } catch (e) { toast(e.message); }
       }; }, 850);
     }
-  } catch { toast('This bouquet link is not valid'); }
+  } catch { toast('这个花束链接已经失效啦'); }
 }
 
 refresh();
