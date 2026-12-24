@@ -153,6 +153,60 @@
     opacity:0; pointer-events:none; transition:all .3s; z-index:40; white-space:nowrap;
   }
   .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- account sheet ---------- */
+  .account-btn {
+    position:absolute; right:20px; bottom:118px; z-index:26; border:none; cursor:pointer;
+    background:#fff; color:#55504a; border-radius:999px; padding:9px 15px; font-size:13px;
+    font-weight:600; box-shadow:0 4px 16px rgba(60,45,20,.14);
+  }
+  .sheet {
+    position:absolute; inset:auto 0 0 0; z-index:50; background:#fffdf8; border-radius:28px 28px 0 0;
+    box-shadow:0 -18px 50px rgba(60,45,20,.25); padding:22px 24px 34px;
+    transform:translateY(105%); transition:transform .4s cubic-bezier(.32,1.2,.64,1);
+    max-height:78%; overflow-y:auto;
+  }
+  .sheet.open { transform:none; }
+  .sheet h2 { font-size:20px; margin-bottom:4px; }
+  .sheet p.sub { color:#8a8378; font-size:13px; margin-bottom:16px; }
+  .sheet input {
+    width:100%; border:1.5px solid #e6ddcb; border-radius:14px; padding:13px 15px;
+    font:inherit; font-size:15px; margin-bottom:10px; outline:none; background:#fff;
+  }
+  .sheet input:focus { border-color:#c9a06b; }
+  .sheet .primary {
+    width:100%; background:#111; color:#fff; border:none; border-radius:999px;
+    padding:15px; font-size:15px; font-weight:600; cursor:pointer; margin-top:2px;
+  }
+  .sheet .ghost {
+    width:100%; background:none; border:none; color:#8a8378; padding:12px;
+    font-size:14px; cursor:pointer;
+  }
+  .sheet .row { display:flex; gap:10px; }
+  .sheet .row input { flex:1; }
+  .sheet .row button {
+    flex:0 0 118px; border:none; border-radius:14px; background:#f0e7d6; color:#6b5a3e;
+    font-weight:600; cursor:pointer; height:50px;
+  }
+  .bq-item {
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px 2px; border-bottom:1px solid #f0e9da; font-size:14px;
+  }
+  .bq-item small { color:#8a8378; display:block; margin-top:2px; }
+  .bq-item button {
+    border:none; background:#111; color:#fff; border-radius:999px; padding:8px 14px;
+    font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .wrap-chips { display:flex; gap:8px; padding:2px 24px 8px; flex-wrap:wrap; }
+  .wrap-chips button {
+    border:1.5px solid #e6ddcb; background:#fff; border-radius:999px; padding:7px 13px;
+    font-size:13px; cursor:pointer; color:#55504a;
+  }
+  .wrap-chips button.sel { background:#111; color:#fff; border-color:#111; }
+  .share-link {
+    background:#f6f0e2; border-radius:14px; padding:13px 15px; font-size:13px;
+    word-break:break-all; margin:10px 0; color:#6b5a3e;
+  }
 </style>
 </head>
 <body>
@@ -204,8 +258,11 @@
     </div>
 
     <div class="send-row" id="sendRow">
+      <div class="wrap-chips" id="wrapChips" style="padding:0 0 12px"></div>
       <button class="send-btn" id="sendBtn">Send by noon</button>
     </div>
+    <button class="account-btn" id="accountBtn">Sign in</button>
+    <div class="sheet" id="sheet"></div>
     <div class="toast" id="toast"></div>
   </div>
 </div>
@@ -419,7 +476,8 @@ $('closeBtn').onclick = () => {
 };
 
 /* ---------- send -> arrived ---------- */
-$('sendBtn').onclick = () => {
+$('sendBtn').onclick = () => handleSend();
+function showArrived() {
   stage = 'arrived';
   $('noteArea').style.display = 'none';
   $('sendRow').style.display = 'none';
@@ -443,7 +501,207 @@ $('againBtn').onclick = () => {
   refresh();
 };
 
+/* ================= server API =================
+   Works standalone (file:// or static hosting) as a demo; when served by
+   server/index.mjs it loads the catalog, accounts and bouquets from /api. */
+const API = location.protocol.startsWith('http') ? '' : null;
+let catalog = null, me = null, selectedWrap = 'kraft', pendingSend = false;
+const token = () => localStorage.getItem('fd_token');
+async function api(path, opts = {}) {
+  if (API === null) throw new Error('offline');
+  const r = await fetch(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json',
+      ...(token() ? { Authorization: 'Bearer ' + token() } : {}), ...(opts.headers || {}) },
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || r.status), { status: r.status });
+  return data;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+async function loadCatalog() {
+  try {
+    catalog = await api('/api/catalog');
+    for (const f of catalog.flower || []) {
+      const local = FLOWERS.find(x => x.id === f.slug);
+      if (local) { local.price = f.price_cents / 100; local.name = f.name; }
+    }
+    renderWrapChips(); refresh();
+  } catch { /* standalone demo: keep built-in catalog */ }
+}
+function renderWrapChips() {
+  const wraps = (catalog && catalog.wrap) ||
+    [{ slug:'kraft', name:'Kraft paper', price_cents:1400 }];
+  $('wrapChips').innerHTML = wraps.map(w =>
+    `<button data-wrap="${w.slug}" class="${w.slug===selectedWrap?'sel':''}">${esc(w.name)} $${w.price_cents/100}</button>`).join('');
+  $('wrapChips').querySelectorAll('button').forEach(b => b.onclick = () => {
+    selectedWrap = b.dataset.wrap; renderWrapChips();
+    const w = wraps.find(x => x.slug === selectedWrap);
+    $('sendBtn').textContent = `Send by noon · $${stems.reduce((s,f)=>s+f.price,0) + (w ? w.price_cents/100 : WRAP_FEE)}`;
+  });
+}
+async function loadMe() {
+  if (!token()) { updateAccountBtn(); return; }
+  try { me = await api('/api/me'); } catch { localStorage.removeItem('fd_token'); me = null; }
+  updateAccountBtn();
+}
+function updateAccountBtn() {
+  $('accountBtn').textContent = me ? `💐 ${me.nickname}` : 'Sign in';
+}
+
+/* ----- account sheet: login / my bouquets / received ----- */
+function openSheet(html) { $('sheet').innerHTML = html; $('sheet').classList.add('open'); }
+function closeSheet() { $('sheet').classList.remove('open'); }
+$('accountBtn').onclick = () => me ? showMyBouquets() : showLogin();
+
+function showLogin() {
+  openSheet(`
+    <h2>Sign in</h2>
+    <p class="sub">Save your bouquets and send them to someone you love.
+    WeChat login arrives with the mini program.</p>
+    <input id="li-email" type="email" placeholder="Email" autocomplete="email">
+    <div class="row">
+      <input id="li-code" inputmode="numeric" placeholder="6-digit code">
+      <button id="li-send">Send code</button>
+    </div>
+    <input id="li-name" placeholder="Your name (shown to her)" autocomplete="name">
+    <button class="primary" id="li-go">Sign in</button>
+    <button class="ghost" onclick="closeSheet()">Not now</button>`);
+  $('li-send').onclick = async () => {
+    try {
+      const r = await api('/api/auth/email-code', { method:'POST',
+        body: JSON.stringify({ email: $('li-email').value.trim() }) });
+      if (r.dev_code) { $('li-code').value = r.dev_code; toast('Dev mode: code filled in'); }
+      else toast('Code sent 📩');
+    } catch (e) { toast(e.message); }
+  };
+  $('li-go').onclick = async () => {
+    try {
+      const r = await api('/api/auth/email', { method:'POST', body: JSON.stringify({
+        email: $('li-email').value.trim(), code: $('li-code').value.trim(),
+        nickname: $('li-name').value.trim() || undefined }) });
+      localStorage.setItem('fd_token', r.token); me = r.user; updateAccountBtn();
+      toast(`Welcome, ${me.nickname} 💐`);
+      if (pendingSend) { pendingSend = false; closeSheet(); handleSend(); }
+      else if (receiveToken) { closeSheet(); showReceive(receiveToken); }
+      else showMyBouquets();
+    } catch (e) { toast(e.message); }
+  };
+}
+async function showMyBouquets() {
+  openSheet(`<h2>${esc(me.nickname)}'s flowers</h2><p class="sub">Loading…</p>`);
+  try {
+    const [mine, received] = await Promise.all([
+      api('/api/bouquets/mine'), api('/api/bouquets/received')]);
+    const item = (b, mine_) => `
+      <div class="bq-item"><div>
+        <b>${b.snapshot.stems.length} stems</b> · $${b.total_cents/100} · ${esc(b.status)}
+        <small>${esc(b.note || (mine_ ? 'For ' + (b.recipient_name || 'someone') : 'Received with love'))}
+        ${b.reply ? ' · “' + esc(b.reply) + '”' : ''}</small></div>
+        ${mine_ && b.share_token ? `<button data-share="${b.share_token}">Share</button>` : ''}
+      </div>`;
+    openSheet(`
+      <h2>${esc(me.nickname)}'s flowers</h2>
+      <p class="sub">Sent by you</p>
+      ${mine.length ? mine.map(b => item(b, true)).join('') : '<p class="sub">No bouquets yet — pick some flowers 🌸</p>'}
+      <p class="sub" style="margin-top:18px">Received</p>
+      ${received.length ? received.map(b => item(b, false)).join('') : '<p class="sub">Nothing received yet.</p>'}
+      <button class="ghost" id="li-out">Sign out</button>
+      <button class="ghost" onclick="closeSheet()">Close</button>`);
+    $('sheet').querySelectorAll('[data-share]').forEach(btn => btn.onclick = () =>
+      shareLink(location.origin + '/receive/' + btn.dataset.share));
+    $('li-out').onclick = () => {
+      localStorage.removeItem('fd_token'); me = null; updateAccountBtn(); closeSheet();
+    };
+  } catch (e) { toast(e.message); }
+}
+async function shareLink(url) {
+  try { await navigator.clipboard.writeText(url); toast('Share link copied 🔗'); }
+  catch { openSheet(`<h2>Send her this link</h2><div class="share-link">${esc(url)}</div>
+    <button class="ghost" onclick="closeSheet()">Close</button>`); }
+}
+
+/* ----- send flow ----- */
+async function handleSend() {
+  if (API === null) return showArrived();           // standalone demo
+  if (!me) { pendingSend = true; return showLogin(); }
+  $('sendBtn').textContent = 'Sending…';
+  try {
+    const b = await api('/api/bouquets', { method:'POST', body: JSON.stringify({
+      stems: stems.map(f => f.id),
+      vase: VASES[vaseIdx].name.split(' ')[0].toLowerCase(),
+      wrap: selectedWrap, ribbon: 'red',
+      note: $('note').value.trim(), recipient_name: 'Mum' }) });
+    const sent = await api(`/api/bouquets/${b.id}/send`, { method:'POST' });
+    showArrived();
+    setTimeout(() => openSheet(`
+      <h2>On its way 💐</h2>
+      <p class="sub">Saved under your name. Send her this link — she can open
+      it without signing in, and claim the bouquet after signing in.</p>
+      <div class="share-link">${esc(location.origin + sent.share_path)}</div>
+      <button class="primary" id="cp">Copy link</button>
+      <button class="ghost" onclick="closeSheet()">Done</button>`), 900);
+    setTimeout(() => { const c = $('cp'); if (c) c.onclick = () =>
+      shareLink(location.origin + sent.share_path); }, 950);
+  } catch (e) {
+    if (e.status === 401) { me = null; updateAccountBtn(); pendingSend = true; showLogin(); }
+    else { toast(e.message); $('sendBtn').textContent = 'Send by noon'; }
+  }
+}
+
+/* ----- receive page: /receive/:token ----- */
+const receiveToken = (location.pathname.match(/^\/receive\/([\w-]+)/) || [])[1] || null;
+async function showReceive(tok) {
+  try {
+    const b = await api('/api/shared/' + tok);
+    stage = 'arrived';
+    $('bar').classList.add('hidden');
+    $('title').textContent = 'For you 💐';
+    $('subtitle').textContent = `From ${b.sender.nickname}` +
+      (b.note ? ` · “${b.note}”` : '');
+    $('emptyHint').style.opacity = 0;
+    stems = b.snapshot.stems.map(s => FLOWERS.find(f => f.id === s.slug) || FLOWERS[0]);
+    $('bouquet').innerHTML = '';
+    stems.forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'stem pop';
+      el.innerHTML = `<svg viewBox="0 0 120 340">${f.draw()}</svg>`;
+      $('bouquet').appendChild(el);
+    });
+    const vaseIdxFound = VASES.findIndex(v =>
+      v.name.split(' ')[0].toLowerCase() === (b.snapshot.vase || {}).slug);
+    if (vaseIdxFound >= 0) { vaseIdx = vaseIdxFound; renderVase(); }
+    layout();
+    if (b.status === 'received' && b.reply) {
+      document.querySelector('.bubble').textContent = b.reply;
+      $('bubbleRow').style.display = 'flex';
+    } else {
+      setTimeout(() => openSheet(`
+        <h2>${esc(b.sender.nickname)} sent you flowers 🌹</h2>
+        <p class="sub">${b.note ? '“' + esc(b.note) + '”' : 'A bouquet, picked stem by stem for you.'}</p>
+        <input id="rc-reply" placeholder="Reply… (Oh, they're gorgeous!)">
+        <button class="primary" id="rc-claim">${me ? 'Keep these flowers' : 'Sign in to keep them'}</button>
+        <button class="ghost" onclick="closeSheet()">Just admire them</button>`), 800);
+      setTimeout(() => { const c = $('rc-claim'); if (c) c.onclick = async () => {
+        if (!me) return showLogin();
+        try {
+          const r = await api(`/api/shared/${tok}/claim`, { method:'POST',
+            body: JSON.stringify({ reply: $('rc-reply').value.trim() || "Oh, they're gorgeous! 💐" }) });
+          document.querySelector('.bubble').textContent = r.reply;
+          $('bubbleRow').style.display = 'flex';
+          closeSheet(); toast('Saved to your flowers 💐');
+        } catch (e) { toast(e.message); }
+      }; }, 850);
+    }
+  } catch { toast('This bouquet link is not valid'); }
+}
+
 refresh();
+renderWrapChips();
+loadCatalog();
+loadMe().then(() => { if (receiveToken) showReceive(receiveToken); });
 </script>
 </body>
 </html>
