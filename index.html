@@ -56,11 +56,11 @@
     transform:translateX(-50%);
     filter:drop-shadow(0 6px 8px rgba(60,45,20,.18));
   }
-  .stem.pop { animation:pop .55s cubic-bezier(.34,1.4,.64,1); }
+  .stem.pop img { animation:pop .55s cubic-bezier(.34,1.4,.64,1); }
   @keyframes pop {
-    0% { transform:rotate(var(--rot)) translateY(46px) scale(.55); opacity:0; }
+    0% { transform:translateX(-50%) translateY(34px) scale(.6); opacity:0; }
     60% { opacity:1; }
-    100% { transform:rotate(var(--rot)) translateY(0) scale(1); opacity:1; }
+    100% { transform:translateX(-50%) translateY(0) scale(1); opacity:1; }
   }
   .vase-wrap {
     position:absolute; left:50%; bottom:14px; transform:translateX(-50%);
@@ -86,7 +86,7 @@
     transition:all .6s cubic-bezier(.34,1.3,.64,1);
   }
   .stage.wrapped .bouquet {
-    transform:scale(.66); transform-origin:50% 100%;
+    transform:scale(.7) translateY(-6px); transform-origin:50% 100%;
     transition:transform .6s cubic-bezier(.34,1.3,.64,1);
   }
   .paper img { width:100%; height:100%; object-fit:contain; object-position:50% 100%;
@@ -96,7 +96,7 @@
   .paper.clear img { filter:saturate(.25) brightness(1.45) opacity(.82) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
   .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
-  .stage.wrapped .stem { bottom:262px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+  .stage.wrapped .stem { bottom:246px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
   .bar {
@@ -475,16 +475,19 @@ FLOWERS.forEach(f => {
 
 function price() { return stems.length ? WRAP_FEE + stems.reduce((s,f)=>s+f.price,0) : 0; }
 
+const FLOWER_SCALE = { tulip:.8, daisy:.78, sunflower:.82, hydrangea:.84, peony:.88, dahlia:.88, lily:.88, carnation:.9, ranunculus:.9, anemone:.9, poppy:.88, iris:.92, sakura:.95, craspedia:1.02, lavender:1.02, delphinium:1.04, eucalyptus:1.0, jasmine:.95, babysbreath:.98, rose:.92 };
 function layout() {
   const n = stems.length;
   [...$('bouquet').children].forEach((el,i) => {
-    const t = n === 1 ? 0 : (i/(n-1) - .5);
-    const rot = t * Math.min(44, 10 + n*4);
-    const lift = (1 - Math.abs(t)*2) * Math.min(46, n*4);
+    const t = n === 1 ? 0 : (i/(n-1) - .5);            // -0.5 .. 0.5 across the bunch
+    const spread = Math.min(168, 34 + n*18);            // total fan width, px
+    const x = t * spread;
+    const rot = t * 30;                                  // gentle outward lean
+    const depth = 1 - Math.abs(t) * .16;                 // centre stems taller, edges lower
+    const h = 252 * (FLOWER_SCALE[el.dataset.id] || 1) * depth;
+    el.style.height = Math.round(h) + 'px';
+    el.style.transform = `translateX(${x.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
     el.style.setProperty('--rot', rot + 'deg');
-    const FS = { tulip:.8, daisy:.78, sunflower:.82, hydrangea:.84, peony:.88, dahlia:.88, lily:.88, carnation:.9, ranunculus:.9, anemone:.9, poppy:.88, iris:.92, sakura:.95, craspedia:1.02, lavender:1.02, delphinium:1.04, eucalyptus:1.0, jasmine:.95, babysbreath:.98, rose:.92 };
-    el.style.height = Math.round(258 * (FS[f.id] || 1)) + 'px';
-    el.style.transform = `rotate(${rot}deg) translateY(${-lift}px)`;
     el.style.zIndex = Math.round(10 - Math.abs(t)*8);
   });
 }
@@ -507,6 +510,7 @@ function addStem(f, quiet=false) {
   stems.push(f);
   const el = document.createElement('div');
   el.className = 'stem pop';
+  el.dataset.id = f.id;
   el.innerHTML = `<img src="assets/stem-${f.id}.webp" alt="${f.name}">`;
   $('bouquet').appendChild(el);
   layout(); refresh();
@@ -793,6 +797,7 @@ async function showReceive(tok) {
     stems.forEach(f => {
       const el = document.createElement('div');
       el.className = 'stem pop';
+  el.dataset.id = f.id;
       el.innerHTML = `<img src="assets/stem-${f.id}.webp" alt="${f.name}">`;
       $('bouquet').appendChild(el);
     });
