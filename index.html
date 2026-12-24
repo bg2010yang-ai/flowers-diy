@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Mum — send flowers to the people who matter</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    background:#e8e8e6; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px 12px; color:#111;
+  }
+  /* ---------- phone frame ---------- */
+  .phone {
+    width:375px; max-width:100%; height:760px; max-height:94vh;
+    background:#faf6ef; border-radius:54px; position:relative; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.28), 0 0 0 10px #1a1a1a, 0 0 0 12px #3a3a3a;
+    display:flex; flex-direction:column;
+  }
+  .statusbar {
+    height:54px; flex:0 0 54px; display:flex; align-items:flex-end; justify-content:space-between;
+    padding:0 32px 6px; font-size:15px; font-weight:600; position:relative; z-index:30;
+  }
+  .island {
+    position:absolute; top:11px; left:50%; transform:translateX(-50%);
+    width:112px; height:32px; background:#000; border-radius:20px;
+  }
+  .status-icons { display:flex; gap:6px; align-items:center; }
+  .screen { flex:1; position:relative; display:flex; flex-direction:column; overflow:hidden; }
+
+  /* ---------- header ---------- */
+  .head { padding:14px 24px 0; display:flex; align-items:flex-start; justify-content:space-between; min-height:76px; }
+  .who { display:flex; gap:12px; align-items:center; }
+  .avatar {
+    width:48px; height:48px; border-radius:50%; flex:0 0 48px; overflow:hidden;
+    background:linear-gradient(160deg,#f3e2d3,#e5cdb4);
+  }
+  .who h1 { font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.1; }
+  .who p { font-size:14px; color:#8a8378; margin-top:2px; }
+  .wrap-btn {
+    background:#111; color:#fff; border:none; border-radius:999px; padding:11px 18px;
+    font-size:15px; font-weight:600; cursor:pointer; opacity:0; transform:translateY(-6px) scale(.92);
+    pointer-events:none; transition:all .35s cubic-bezier(.34,1.56,.64,1); white-space:nowrap;
+  }
+  .wrap-btn.show { opacity:1; transform:none; pointer-events:auto; }
+  .wrap-btn:active { transform:scale(.95); }
+  .close-btn {
+    width:38px; height:38px; border-radius:50%; border:none; background:#ece5d8; color:#55504a;
+    font-size:17px; cursor:pointer; display:none; align-items:center; justify-content:center;
+  }
+
+  /* ---------- stage ---------- */
+  .stage { flex:1; position:relative; }
+  .bouquet { position:absolute; inset:0; }
+  .stem {
+    position:absolute; left:50%; bottom:118px; width:120px; height:340px; margin-left:-60px;
+    transform-origin:50% 100%; pointer-events:none;
+  }
+  .stem svg { width:100%; height:100%; overflow:visible; }
+  .stem.pop { animation:pop .55s cubic-bezier(.34,1.4,.64,1); }
+  @keyframes pop {
+    0% { transform:rotate(var(--rot)) translateY(46px) scale(.55); opacity:0; }
+    60% { opacity:1; }
+    100% { transform:rotate(var(--rot)) translateY(0) scale(1); opacity:1; }
+  }
+  .vase-wrap {
+    position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+    width:150px; height:150px; z-index:5; cursor:pointer;
+  }
+  .vase-wrap svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 14px 14px rgba(60,45,20,.18)); }
+  .vase-wrap.swap svg { animation:vswap .45s cubic-bezier(.34,1.4,.64,1); }
+  @keyframes vswap { 0%{transform:scale(.86) translateY(10px);} 100%{transform:scale(1) translateY(0);} }
+  .shadow {
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
+    width:170px; height:22px; border-radius:50%; background:radial-gradient(ellipse,rgba(70,55,30,.22),transparent 70%);
+  }
+  .empty-hint {
+    position:absolute; left:0; right:0; top:38%; text-align:center; color:#b3aa9c;
+    font-size:15px; transition:opacity .3s; pointer-events:none; padding:0 40px; line-height:1.5;
+  }
+
+  /* wrapped state */
+  .paper {
+    position:absolute; left:50%; bottom:8px; transform:translateX(-50%) translateY(30px) scale(.9);
+    width:260px; height:330px; z-index:6; opacity:0; pointer-events:none;
+    transition:all .6s cubic-bezier(.34,1.3,.64,1);
+  }
+  .paper svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
+  .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
+  .stage.wrapped .stem { bottom:238px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+
+  /* ---------- flower bar ---------- */
+  .bar {
+    flex:0 0 auto; padding:6px 14px 30px; display:flex; align-items:center; gap:8px; z-index:20;
+    transition:transform .45s ease, opacity .45s ease;
+  }
+  .bar.hidden { transform:translateY(130%); opacity:0; pointer-events:none; }
+  .round-btn {
+    width:52px; height:52px; flex:0 0 52px; border-radius:50%; border:none; background:#fff;
+    box-shadow:0 4px 16px rgba(60,45,20,.12); cursor:pointer; font-size:22px;
+    display:flex; align-items:center; justify-content:center; transition:transform .15s;
+  }
+  .round-btn:active { transform:scale(.9); }
+  .tray {
+    flex:1; display:flex; gap:4px; overflow-x:auto; padding:8px 4px; scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tray::-webkit-scrollbar { display:none; }
+  .pick {
+    flex:0 0 64px; height:76px; border:none; background:transparent; cursor:pointer; border-radius:18px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    transition:background .2s, transform .15s; padding:4px 0;
+  }
+  .pick:hover { background:rgba(255,255,255,.75); }
+  .pick:active { transform:scale(.9); }
+  .pick svg { width:46px; height:46px; overflow:visible; }
+  .pick span { font-size:10px; color:#8a8378; font-weight:500; }
+
+  /* ---------- note / arrived ---------- */
+  .note-area { padding:10px 24px 0; display:none; }
+  .note-area textarea {
+    width:100%; border:none; background:transparent; resize:none; outline:none;
+    font:inherit; font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.2; color:#111;
+    min-height:110px;
+  }
+  .note-area textarea::placeholder { color:#c9c0b0; font-weight:600; }
+  .send-row { padding:10px 24px 36px; display:none; }
+  .send-btn {
+    width:100%; background:#111; color:#fff; border:none; border-radius:999px; padding:17px;
+    font-size:16px; font-weight:600; cursor:pointer; transition:transform .15s, opacity .2s;
+  }
+  .send-btn:active { transform:scale(.98); }
+  .bubble-row {
+    position:absolute; left:24px; right:24px; bottom:44px; z-index:25;
+    display:none; align-items:flex-end; gap:10px;
+  }
+  .bubble-row .avatar { width:36px; height:36px; flex-basis:36px; }
+  .bubble {
+    background:#fff; border-radius:22px 22px 22px 6px; padding:13px 17px; font-size:16px;
+    box-shadow:0 6px 20px rgba(60,45,20,.12); animation:bubblein .5s cubic-bezier(.34,1.4,.64,1);
+  }
+  @keyframes bubblein { from{transform:translateY(16px) scale(.9); opacity:0;} to{transform:none; opacity:1;} }
+  .again {
+    position:absolute; right:24px; bottom:110px; z-index:25; display:none;
+    background:#111; color:#fff; border:none; border-radius:999px; padding:11px 18px;
+    font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .toast {
+    position:absolute; left:50%; top:120px; transform:translateX(-50%) translateY(-8px);
+    background:rgba(17,17,17,.9); color:#fff; padding:9px 16px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:all .3s; z-index:40; white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="island"></div>
+    <span class="status-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="4.5" y="5" width="3" height="7" rx="1"/><rect x="9" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.5" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4a10 10 0 0 1 13 0"/><path d="M4 7a6.5 6.5 0 0 1 8 0"/><circle cx="8" cy="10" r="1.1" fill="#111" stroke="none"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="#111" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2"/><path d="M24.5 4.5v4a2.2 2.2 0 0 0 0-4z" opacity=".4"/></svg>
+    </span>
+  </div>
+
+  <div class="screen">
+    <div class="head">
+      <div class="who" id="who">
+        <div class="avatar" id="avatar"></div>
+        <div>
+          <h1 id="title">For Mum</h1>
+          <p id="subtitle">Pick a flower to begin</p>
+        </div>
+      </div>
+      <button class="wrap-btn" id="wrapBtn">Wrap $0</button>
+      <button class="close-btn" id="closeBtn" aria-label="Back">✕</button>
+    </div>
+
+    <div class="note-area" id="noteArea">
+      <textarea id="note" rows="3" maxlength="90" placeholder="Write her a note"></textarea>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="empty-hint" id="emptyHint">Tap a flower below and watch<br>her bouquet grow, stem by stem.</div>
+      <div class="bouquet" id="bouquet"></div>
+      <div class="shadow"></div>
+      <div class="vase-wrap" id="vaseWrap" title="Tap to change vase"></div>
+      <div class="paper" id="paper"></div>
+      <button class="again" id="againBtn">Send more 💐</button>
+      <div class="bubble-row" id="bubbleRow">
+        <div class="avatar" id="avatar2"></div>
+        <div class="bubble">Oh, they&rsquo;re gorgeous! 💐</div>
+      </div>
+    </div>
+
+    <div class="bar" id="bar">
+      <button class="round-btn" id="diceBtn" aria-label="Surprise me">🎲</button>
+      <div class="tray" id="tray"></div>
+      <button class="round-btn" id="vaseBtn" aria-label="Change vase">🏺</button>
+    </div>
+
+    <div class="send-row" id="sendRow">
+      <button class="send-btn" id="sendBtn">Send by noon</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+/* ================= flower artwork (original SVG) ================= */
+const P = (cx,cy,rx,ry,rot,fill,op=1) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${op}" transform="rotate(${rot} ${cx} ${cy})"/>`;
+const ring = (n,cx,cy,dist,rx,ry,fill,op=1,off=0) =>
+  Array.from({length:n},(_,i)=>{const a=(i/n)*Math.PI*2+off;
+    return P(cx+Math.cos(a)*dist, cy+Math.sin(a)*dist, rx, ry, a*180/Math.PI+90, fill, op);}).join('');
+const stemLeaf = (c1='#4e7a45',c2='#5f8f52') => `
+  <path d="M60 118 C58 190 59 270 60 340" stroke="#55794c" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M60 215 C38 205 26 188 24 168 C44 172 57 190 60 215Z" fill="${c1}"/>
+  <path d="M60 255 C82 245 94 228 96 208 C76 212 63 230 60 255Z" fill="${c2}"/>`;
+
+const FLOWERS = [
+ { id:'peony', name:'Peony', price:6, draw:()=> stemLeaf()+`
+    ${ring(8,60,72,30,20,27,'#e86a4e')}${ring(7,60,72,19,16,21,'#f07f5f',1,.4)}
+    ${ring(6,60,72,9,11,14,'#f79b7c',1,.2)}<circle cx="60" cy="72" r="8" fill="#f9b48f"/>
+    ${ring(9,60,72,4,2.4,5,'#e8a13c')}` },
+ { id:'dahlia', name:'Dahlia', price:5, draw:()=> stemLeaf()+`
+    ${ring(12,60,72,32,11,24,'#7c1d2e')}${ring(10,60,72,21,10,19,'#93263a',1,.3)}
+    ${ring(8,60,72,11,8,13,'#a93448',1,.15)}<circle cx="60" cy="72" r="7" fill="#5e1422"/>` },
+ { id:'delphinium', name:'Delphinium', price:5, draw:()=> stemLeaf()+`
+    <path d="M60 130 C59 200 59 275 60 340" stroke="#55794c" stroke-width="5" fill="none"/>
+    ${[[60,26,13],[44,48,14],[76,48,14],[40,74,15],[80,74,15],[46,100,15],[74,100,15],[60,112,14]]
+      .map(([x,y,r])=>ring(5,x,y,r*.55,r*.42,r*.6,'#3f5fc4')+`<circle cx="${x}" cy="${y}" r="${r*.3}" fill="#dbe4ff"/>`).join('')}` },
+ { id:'daisy', name:'Daisy', price:3, draw:()=> stemLeaf()+`
+    ${ring(13,60,72,26,8,24,'#ffffff')}${ring(13,60,72,20,7,18,'#f4efe2',1,.24)}
+    <circle cx="60" cy="72" r="13" fill="#f2b63c"/><circle cx="60" cy="72" r="8" fill="#e8a13c"/>` },
+ { id:'tulip', name:'Tulip', price:4, draw:()=> stemLeaf()+`
+    <path d="M60 118 C40 105 32 78 36 46 C44 58 50 60 55 52 C57 42 58 34 60 28 C62 34 63 42 65 52 C70 60 76 58 84 46 C88 78 80 105 60 118Z" fill="#d92b3a"/>
+    <path d="M60 118 C50 100 47 70 52 44 C56 58 58 60 60 52 C62 60 64 58 68 44 C73 70 70 100 60 118Z" fill="#e84555"/>` },
+ { id:'rose', name:'Rose', price:6, draw:()=> stemLeaf()+`
+    ${ring(7,60,72,27,19,24,'#e58bb0')}${ring(6,60,72,17,15,18,'#eda4c2',1,.5)}
+    <path d="M60 52 a20 20 0 1 1 -14 34 a14 14 0 1 0 10-24 a8 8 0 1 1 -6 14" fill="none" stroke="#d96f9c" stroke-width="5" stroke-linecap="round"/>` },
+ { id:'ranunculus', name:'Ranunculus', price:5, draw:()=> stemLeaf()+`
+    ${ring(9,60,72,29,15,20,'#f6f1e4')}${ring(8,60,72,19,13,16,'#efe4cd',1,.4)}
+    ${ring(7,60,72,10,9,11,'#e7d6b4',1,.2)}<circle cx="60" cy="72" r="5" fill="#d9c08d"/>` },
+ { id:'anemone', name:'Anemone', price:5, draw:()=> stemLeaf()+`
+    ${ring(7,60,72,27,17,25,'#8e6cc8')}${ring(7,60,72,18,13,18,'#a586d6',1,.45)}
+    <circle cx="60" cy="72" r="11" fill="#2c2440"/>${ring(10,60,72,13,2,4,'#4a3d66')}` },
+ { id:'craspedia', name:'Billy buttons', price:3, draw:()=> stemLeaf()+`
+    <circle cx="60" cy="66" r="24" fill="#f2c230"/>
+    ${ring(14,60,66,17,4,4,'#e0a91e')}${ring(10,60,66,9,3.4,3.4,'#f7d354',1,.3)}
+    <circle cx="60" cy="66" r="4" fill="#e8b52a"/>` },
+ { id:'eucalyptus', name:'Eucalyptus', price:3, draw:()=>`
+    <path d="M60 340 C58 260 58 150 62 40" stroke="#7d9b84" stroke-width="4" fill="none" stroke-linecap="round"/>
+    ${[[38,90,17],[84,74,18],[34,140,19],[88,124,20],[36,196,20],[86,180,19],[42,248,17],[80,234,16],[62,44,15]]
+      .map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${i%2?'#93b39b':'#7fa38a'}" opacity=".92"/>`).join('')}` },
+];
+
+const VASES = [
+ { name:'Cobalt vase', svg:`
+   <path d="M52 8 h46 l4 14 c26 12 40 34 40 62 c0 38 -30 62 -67 62 c-37 0 -67 -24 -67 -62 c0 -28 14 -50 40 -62 Z" fill="#2743c7"/>
+   <path d="M52 8 h46 l2 8 H50 Z" fill="#1b2f96"/>
+   <ellipse cx="48" cy="78" rx="13" ry="34" fill="#5b76e8" opacity=".55" transform="rotate(-14 48 78)"/>` },
+ { name:'Terracotta vase', svg:`
+   <path d="M56 6 h38 l3 26 c16 10 24 28 24 52 c0 36 -20 62 -46 62 c-26 0 -46 -26 -46 -62 c0 -24 8 -42 24 -52 Z" fill="#b06a45"/>
+   <path d="M56 6 h38 l1.5 12 h-41 Z" fill="#8f5233"/>
+   <path d="M33 66 h84 M31 84 h88" stroke="#96562f" stroke-width="4" opacity=".6"/>
+   <ellipse cx="52" cy="92" rx="9" ry="34" fill="#cd8a5f" opacity=".6" transform="rotate(-8 52 92)"/>` },
+ { name:'Cream vase', svg:`
+   <path d="M54 10 h42 c2 18 8 26 16 38 c8 12 12 24 12 38 c0 34 -22 60 -49 60 c-27 0 -49 -26 -49 -60 c0 -14 4 -26 12 -38 c8 -12 14 -20 16 -38Z" fill="#efe6d4"/>
+   <path d="M54 10 h42 l1 10 H53 Z" fill="#d9cbb0"/>
+   ${[0,1,2,3,4,5].map(i=>`<path d="M${44+i*13} 44 v88" stroke="#ddd0b8" stroke-width="4" stroke-linecap="round"/>`).join('')}` },
+ { name:'Sage vase', svg:`
+   <path d="M50 14 h50 l-4 22 c20 12 30 30 30 54 c0 32 -23 56 -51 56 c-28 0 -51 -24 -51 -56 c0 -24 10 -42 30 -54 Z" fill="#8ba888"/>
+   <path d="M50 14 h50 l-1.5 10 h-47 Z" fill="#6d8a6b"/>
+   <ellipse cx="50" cy="88" rx="11" ry="32" fill="#aec7ab" opacity=".6" transform="rotate(-12 50 88)"/>` },
+];
+
+const AVATAR = `<svg viewBox="0 0 100 100" width="100%" height="100%">
+  <rect width="100" height="100" fill="#f3e2d3"/>
+  <circle cx="50" cy="42" r="24" fill="#e8c39a"/>
+  <path d="M24 46 a26 26 0 0 1 52 0 l-4 22 c-2-14-6-26-22-26 s-20 12-22 26Z" fill="#cfd0d4"/>
+  <circle cx="41" cy="44" r="2.6" fill="#333"/><circle cx="59" cy="44" r="2.6" fill="#333"/>
+  <path d="M42 56 q8 7 16 0" stroke="#b5654a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="53" r="4.5" fill="#f0a58e" opacity=".7"/><circle cx="66" cy="53" r="4.5" fill="#f0a58e" opacity=".7"/>
+  <path d="M18 100 c4-20 16-28 32-28 s28 8 32 28Z" fill="#7c8db0"/></svg>`;
+
+const PAPER = `<svg viewBox="0 0 260 330">
+  <path d="M14 66 L130 318 L246 66 L196 40 L130 92 L64 40Z" fill="#c9a06b"/>
+  <path d="M64 40 L130 92 L130 318 L14 66Z" fill="#bd9257"/>
+  <path d="M196 40 L130 92 L130 318 L246 66Z" fill="#d4ab74"/>
+  <path d="M14 66 L64 40 L130 92 L196 40 L246 66 L216 88 L130 128 L44 88Z" fill="#e2c28c"/>
+  <g transform="translate(130 252)">
+    <path d="M0 0 C-34-26-58-16-52 4 C-47 20-20 16 0 0Z" fill="#c62f3b"/>
+    <path d="M0 0 C34-26 58-16 52 4 C47 20 20 16 0 0Z" fill="#d93a47"/>
+    <path d="M-4 6 L-22 52 L-6 46 L4 58 L6 8Z" fill="#b52834"/>
+    <path d="M6 6 L24 48 L10 44 L2 56 L-2 8Z" fill="#c62f3b"/>
+    <circle r="9" fill="#a81f2c"/>
+  </g></svg>`;
+
+/* ================= state ================= */
+const $ = id => document.getElementById(id);
+let stems = [], vaseIdx = 0, stage = 'pick'; // pick | note | arrived
+const WRAP_FEE = 14;
+
+$('avatar').innerHTML = AVATAR;
+$('avatar2').innerHTML = AVATAR;
+$('paper').innerHTML = PAPER;
+renderVase();
+
+/* tray */
+FLOWERS.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'pick';
+  b.innerHTML = `<svg viewBox="18 14 84 104">${f.draw()}</svg><span>${f.name}</span>`;
+  b.onclick = () => addStem(f);
+  $('tray').appendChild(b);
+});
+
+function price() { return stems.length ? WRAP_FEE + stems.reduce((s,f)=>s+f.price,0) : 0; }
+
+function layout() {
+  const n = stems.length;
+  [...$('bouquet').children].forEach((el,i) => {
+    const t = n === 1 ? 0 : (i/(n-1) - .5);
+    const rot = t * Math.min(64, 14 + n*5);
+    const lift = (1 - Math.abs(t)*2) * Math.min(46, n*4);
+    el.style.setProperty('--rot', rot + 'deg');
+    el.style.transform = `rotate(${rot}deg) translateY(${-lift}px)`;
+    el.style.zIndex = Math.round(10 - Math.abs(t)*8);
+  });
+}
+
+function refresh() {
+  const n = stems.length;
+  $('subtitle').textContent = n === 0 ? 'Pick a flower to begin'
+    : `${n} stem${n>1?'s':''}, by noon`;
+  $('emptyHint').style.opacity = n ? 0 : 1;
+  const btn = $('wrapBtn');
+  btn.textContent = `Wrap $${price()}`;
+  btn.classList.toggle('show', n >= 2 && stage === 'pick');
+}
+
+function addStem(f, quiet=false) {
+  if (stage !== 'pick' || stems.length >= 15) {
+    if (stems.length >= 15) toast('That bouquet is gloriously full');
+    return;
+  }
+  stems.push(f);
+  const el = document.createElement('div');
+  el.className = 'stem pop';
+  el.innerHTML = `<svg viewBox="0 0 120 340">${f.draw()}</svg>`;
+  $('bouquet').appendChild(el);
+  layout(); refresh();
+  setTimeout(()=>el.classList.remove('pop'), 600);
+  if (!quiet && navigator.vibrate) navigator.vibrate(8);
+}
+
+function renderVase() {
+  $('vaseWrap').innerHTML = `<svg viewBox="0 0 150 150">${VASES[vaseIdx].svg}</svg>`;
+}
+function cycleVase() {
+  if (stage !== 'pick') return;
+  vaseIdx = (vaseIdx + 1) % VASES.length;
+  renderVase();
+  $('vaseWrap').classList.remove('swap'); void $('vaseWrap').offsetWidth;
+  $('vaseWrap').classList.add('swap');
+  toast(VASES[vaseIdx].name);
+}
+$('vaseBtn').onclick = cycleVase;
+$('vaseWrap').onclick = cycleVase;
+
+$('diceBtn').onclick = () => {
+  if (stage !== 'pick') return;
+  const count = 3 + Math.floor(Math.random()*4);
+  let i = 0;
+  const tick = () => {
+    if (i++ >= count) return;
+    addStem(FLOWERS[Math.floor(Math.random()*FLOWERS.length)]);
+    setTimeout(tick, 190);
+  };
+  tick();
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+
+/* ---------- wrap -> note ---------- */
+$('wrapBtn').onclick = () => {
+  stage = 'note';
+  $('stage').classList.add('wrapped');
+  $('bar').classList.add('hidden');
+  $('wrapBtn').classList.remove('show');
+  $('closeBtn').style.display = 'flex';
+  $('who').style.visibility = 'hidden';
+  $('noteArea').style.display = 'block';
+  $('sendRow').style.display = 'block';
+  $('sendBtn').textContent = `Send by noon · $${price()}`;
+  setTimeout(()=>$('note').focus(), 450);
+};
+$('closeBtn').onclick = () => {
+  if (stage === 'note') {
+    stage = 'pick';
+    $('stage').classList.remove('wrapped');
+    $('bar').classList.remove('hidden');
+    $('closeBtn').style.display = 'none';
+    $('who').style.visibility = 'visible';
+    $('noteArea').style.display = 'none';
+    $('sendRow').style.display = 'none';
+    refresh();
+  }
+};
+
+/* ---------- send -> arrived ---------- */
+$('sendBtn').onclick = () => {
+  stage = 'arrived';
+  $('noteArea').style.display = 'none';
+  $('sendRow').style.display = 'none';
+  $('closeBtn').style.display = 'none';
+  $('who').style.visibility = 'visible';
+  $('stage').classList.remove('wrapped');
+  $('title').textContent = 'Arrived';
+  const now = new Date();
+  $('subtitle').textContent = 'Today, ' + now.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'});
+  toast('Delivered 💐');
+  setTimeout(()=>{ $('bubbleRow').style.display = 'flex'; $('againBtn').style.display = 'block'; }, 700);
+};
+$('againBtn').onclick = () => {
+  stage = 'pick'; stems = [];
+  $('bouquet').innerHTML = '';
+  $('bubbleRow').style.display = 'none';
+  $('againBtn').style.display = 'none';
+  $('bar').classList.remove('hidden');
+  $('title').textContent = 'For Mum';
+  $('note').value = '';
+  refresh();
+};
+
+refresh();
+</script>
+</body>
+</html>
