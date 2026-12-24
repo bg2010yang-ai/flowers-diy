@@ -568,6 +568,7 @@ function showLogin() {
     </div>
     <input id="li-name" placeholder="Your name (shown to her)" autocomplete="name">
     <button class="primary" id="li-go">Sign in</button>
+    <button class="ghost" id="li-guest">Continue as guest (name only)</button>
     <button class="ghost" onclick="closeSheet()">Not now</button>`);
   $('li-send').onclick = async () => {
     try {
@@ -575,6 +576,17 @@ function showLogin() {
         body: JSON.stringify({ email: $('li-email').value.trim() }) });
       if (r.dev_code) { $('li-code').value = r.dev_code; toast('Dev mode: code filled in'); }
       else toast('Code sent 📩');
+    } catch (e) { toast(e.message); }
+  };
+  $('li-guest').onclick = async () => {
+    try {
+      const r = await api('/api/auth/guest', { method:'POST',
+        body: JSON.stringify({ nickname: $('li-name').value.trim() || 'Guest' }) });
+      localStorage.setItem('fd_token', r.token); me = r.user; updateAccountBtn();
+      toast(`Welcome, ${me.nickname} 💐`);
+      if (pendingSend) { pendingSend = false; closeSheet(); handleSend(); }
+      else if (receiveToken) { closeSheet(); showReceive(receiveToken); }
+      else showMyBouquets();
     } catch (e) { toast(e.message); }
   };
   $('li-go').onclick = async () => {
