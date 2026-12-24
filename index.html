@@ -95,8 +95,21 @@
   .paper.linen img { filter:saturate(.45) brightness(1.28) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .paper.clear img { filter:saturate(.25) brightness(1.45) opacity(.82) drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  .paper { z-index:2; }
+  .stage.wrapped .bouquet { z-index:3; }
+  .paper-front {
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%) translateY(26px) scale(.94);
+    width:256px; height:320px; z-index:6; opacity:0; pointer-events:none;
+    transition:opacity .5s ease, transform .6s cubic-bezier(.34,1.3,.64,1);
+    clip-path:polygon(0 30%, 18% 38%, 50% 50%, 82% 38%, 100% 30%, 100% 100%, 0 100%);
+  }
+  .paper-front img { width:100%; height:100%; object-fit:contain; object-position:50% 100%; }
+  .stage.wrapped .paper-front { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  .paper-front.blush img { filter:hue-rotate(-32deg) saturate(.75) brightness(1.22); }
+  .paper-front.linen img { filter:saturate(.45) brightness(1.28); }
+  .paper-front.clear img { filter:saturate(.25) brightness(1.45) opacity(.82); }
   .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
-  .stage.wrapped .stem { bottom:266px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+  .stage.wrapped .stem { bottom:238px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
   .bar {
@@ -277,6 +290,7 @@
       <div class="shadow"></div>
       <div class="vase-wrap" id="vaseWrap" title="点一下换花瓶"></div>
       <div class="paper" id="paper"></div>
+      <div class="paper-front" id="paperFront"></div>
       <button class="again" id="againBtn">再送一束 💐</button>
       <div class="bubble-row" id="bubbleRow">
         <div class="avatar" id="avatar2"></div>
@@ -462,6 +476,7 @@ const WRAP_FEE = 14;
 $('avatar').innerHTML = AVATAR;
 $('avatar2').innerHTML = AVATAR;
   $('paper').innerHTML = '<img src="assets/wrap-kraft.webp" alt="牛皮纸包装">';
+  $('paperFront').innerHTML = '<img src="assets/wrap-kraft.webp" alt="">';
 renderVase();
 
 /* tray */
@@ -658,6 +673,7 @@ function renderWrapChips() {
   $('wrapChips').querySelectorAll('button').forEach(b => b.onclick = () => {
     selectedWrap = b.dataset.wrap; renderWrapChips();
     $('paper').className = 'paper ' + selectedWrap;
+    $('paperFront').className = 'paper-front ' + selectedWrap;
     $('sendBtn').textContent = '中午前送出';
   });
 }
