@@ -239,6 +239,15 @@ const server = createServer(async (req, res) => {
       return adminCatalog(req, res, req.method, decodeURIComponent(path.split('/')[4] || ''));
     const shared = path.match(/^\/api\/shared\/([\w-]+)(\/claim)?$/);
     if (shared && req.method === 'GET') return viewShared(res, shared[1]);
+    if (path.startsWith('/assets/') && req.method === 'GET') {
+      const name = decodeURIComponent(path.slice('/assets/'.length));
+      if (!/^[\w-]+\.webp$/.test(name)) return json(res, 404, { error: 'not found' });
+      try {
+        const buf = await readFile(join(ROOT, 'assets', name));
+        res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' });
+        return res.end(buf);
+      } catch { return json(res, 404, { error: 'not found' }); }
+    }
     if (path === '/' || path.startsWith('/receive/')) {
       const html = await readFile(join(ROOT, 'index.html'));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
