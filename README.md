@@ -35,3 +35,5 @@ Login is pluggable: email code today, WeChat mini-program login
 (`wx.login`) once `WECHAT_MINI_APPID` / `WECHAT_MINI_SECRET` are set.
 Website WeChat QR login needs an enterprise entity, so it is deferred.
 Design notes and roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Live demo (static): https://bg2010yang-ai.github.io/flowers-diy/
