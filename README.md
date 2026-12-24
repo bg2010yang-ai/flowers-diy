@@ -19,3 +19,19 @@ Open `index.html` in any browser. No build step, no dependencies — all artwork
 ## Notes
 
 Inspired by a concept demo by [@heysatya_](https://x.com/heysatya_/status/2135724730506518775). This is an independent recreation: all code and flower/vase artwork were written from scratch for this project, no assets were copied from the original.
+
+## Server
+
+`server/` is a zero-dependency Node (>= 22) API with built-in SQLite:
+manageable catalog (flowers, vases, wraps, ribbons) with seed data, accounts,
+bouquets saved under your name, share links, and recipient claim + reply.
+
+```bash
+DEV_AUTH=1 ADMIN_TOKEN=change-me node server/index.mjs
+# http://localhost:3000  (API under /api, see docs/ARCHITECTURE.md)
+```
+
+Login is pluggable: email code today, WeChat mini-program login
+(`wx.login`) once `WECHAT_MINI_APPID` / `WECHAT_MINI_SECRET` are set.
+Website WeChat QR login needs an enterprise entity, so it is deferred.
+Design notes and roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
