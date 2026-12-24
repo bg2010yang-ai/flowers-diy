@@ -109,7 +109,7 @@ new GLTFLoader().load('rose-tripo.glb',g=>{
     m.position.sub(pivot.position);
     pivot.add(m); pivot.rotation.z=L.tilt; pivot.rotation.x=L.z*.35;
     m.rotation.y=L.ry;
-    m.traverse(o=>{if(o.isMesh){o.castShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mt=>{if('metalness' in mt)mt.metalness=0;if('roughness' in mt)mt.roughness=.75;mt.envMapIntensity=1.35;mt.vertexColors=false;mt.needsUpdate=true;});}});
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(mt=>{if('metalness' in mt)mt.metalness=0;if('roughness' in mt)mt.roughness=.75;mt.envMapIntensity=1.35;mt.vertexColors=false;if(mt.map){mt.emissive=new THREE.Color(0xffffff);mt.emissiveMap=mt.map;mt.emissiveIntensity=.6;}mt.needsUpdate=true;});}});
     bouquet.add(pivot);
   }
 },undefined,e=>{document.querySelector('.hint').textContent='模型加载失败：'+e.message;});
