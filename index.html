@@ -526,7 +526,7 @@ function addStem(f, quiet=false) {
   const el = document.createElement('div');
   el.className = 'stem pop';
   el.dataset.id = f.id;
-  el.innerHTML = `<img src="assets/stem-${f.id}.webp" alt="${f.name}">`;
+  el.innerHTML = `<img src="assets/stem-${f.id}.webp?v=4" alt="${f.name}">`;
   $('bouquet').appendChild(el);
   layout(); refresh();
   setTimeout(()=>el.classList.remove('pop'), 600);
@@ -814,7 +814,7 @@ async function showReceive(tok) {
       const el = document.createElement('div');
       el.className = 'stem pop';
   el.dataset.id = f.id;
-      el.innerHTML = `<img src="assets/stem-${f.id}.webp" alt="${f.name}">`;
+      el.innerHTML = `<img src="assets/stem-${f.id}.webp?v=4" alt="${f.name}">`;
       $('bouquet').appendChild(el);
     });
     const vaseIdxFound = VASES.findIndex(v =>
