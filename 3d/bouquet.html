@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一束玫瑰 · 3D 花束验证</title>
+<style>
+  html,body{margin:0;height:100%;background:#faf6ef;font-family:-apple-system,"PingFang SC",sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0}
+  .hint{position:fixed;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#8a7a63;font-size:14px;pointer-events:none}
+  .title{position:fixed;top:calc(18px + env(safe-area-inset-top));left:0;right:0;text-align:center;color:#3a3226;font-size:18px;font-weight:700;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="app"></div>
+<div class="title">送给爱人 · 一束玫瑰</div>
+<div class="hint">拖动旋转 · 双指缩放 · 点卡片看寄语</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const app=document.getElementById('app');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+app.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xfaf6ef);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
+camera.position.set(0,.6,5.2);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.autoRotate=true; controls.autoRotateSpeed=1.0;
+controls.minDistance=2; controls.maxDistance=9; controls.target.set(0,.2,0);
+renderer.domElement.addEventListener('pointerdown',()=>controls.autoRotate=false,{once:true});
+const key=new THREE.DirectionalLight(0xfff2e0,2.4); key.position.set(2.5,4,3);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048); scene.add(key);
+scene.add(new THREE.AmbientLight(0xffffff,.3));
+const ground=new THREE.Mesh(new THREE.CircleGeometry(3,48),new THREE.ShadowMaterial({opacity:.14}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-1.85; ground.receiveShadow=true; scene.add(ground);
+const bouquet=new THREE.Group(); scene.add(bouquet);
+
+/* 牛皮纸筒：车削锥面 + 折边 */
+const pts=[]; for(let i=0;i<=20;i++){const t=i/20; pts.push(new THREE.Vector2(.12+Math.pow(t,1.35)*.95,-1.8+t*1.9));}
+const paperGeo=new THREE.LatheGeometry(pts,64);
+const paperMat=new THREE.MeshStandardMaterial({color:0xb98a5a,roughness:.92,side:THREE.DoubleSide});
+const paper=new THREE.Mesh(paperGeo,paperMat); paper.castShadow=true; bouquet.add(paper);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(1.06,.035,10,64),new THREE.MeshStandardMaterial({color:0xa87c4f,roughness:.95}));
+rim.rotation.x=Math.PI/2; rim.position.y=.1; bouquet.add(rim);
+/* 红丝带 */
+const ribbonMat=new THREE.MeshStandardMaterial({color:0xa31621,roughness:.35,metalness:.1});
+const band=new THREE.Mesh(new THREE.TorusGeometry(.34,.07,12,48),ribbonMat);
+band.rotation.x=Math.PI/2; band.position.y=-1.15; bouquet.add(band);
+for(const s of[-1,1]){
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(.16,.62,.02),ribbonMat);
+  tail.position.set(s*.17,-1.52,.3); tail.rotation.z=s*.28; tail.rotation.x=.12; bouquet.add(tail);
+  const loop=new THREE.Mesh(new THREE.TorusGeometry(.15,.045,10,32),ribbonMat);
+  loop.position.set(s*.2,-1.13,.32); loop.rotation.y=s*.5; bouquet.add(loop);
+}
+
+/* 寄语卡片：Canvas 高清纹理 */
+function cardTexture(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=640;
+  const x=c.getContext('2d');
+  x.fillStyle='#fffdf6'; x.fillRect(0,0,1024,640);
+  x.strokeStyle='#c9a06b'; x.lineWidth=6; x.strokeRect(28,28,968,584);
+  x.fillStyle='#3a3226'; x.textAlign='center';
+  x.font='600 54px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('写给她的话',512,150);
+  x.font='500 64px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('愿你每一天，',512,300);
+  x.fillText('都像这束花一样盛开。',512,400);
+  x.font='500 44px "PingFang SC",sans-serif'; x.fillStyle='#8a7a63';
+  x.fillText('— 爱你的人',512,530);
+  const t=new THREE.CanvasTexture(c); t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const card=new THREE.Group();
+const cardMesh=new THREE.Mesh(new THREE.BoxGeometry(.92,.58,.015),
+  [paperMat,paperMat,paperMat,paperMat,
+   new THREE.MeshStandardMaterial({map:cardTexture(),roughness:.6}),
+   new THREE.MeshStandardMaterial({color:0xfffdf6,roughness:.6})]);
+cardMesh.castShadow=true; card.add(cardMesh);
+const stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.9,8),
+  new THREE.MeshStandardMaterial({color:0x8a6b45,roughness:.8}));
+stick.position.y=-.72; card.add(stick);
+card.position.set(.62,.78,.55); card.rotation.set(-.12,-.35,.08);
+bouquet.add(card);
+
+/* 玫瑰实例：扇形组装 */
+new GLTFLoader().load('rose.glb',g=>{
+  const proto=g.scene;
+  const box=new THREE.Box3().setFromObject(proto);
+  const size=box.getSize(new THREE.Vector3());
+  const center=box.getCenter(new THREE.Vector3());
+  const layout=[
+    {x:0,z:.05,tilt:0,ry:0,h:2.15},{x:-.42,z:.18,tilt:.34,ry:1.2,h:1.95},
+    {x:.42,z:.18,tilt:-.34,ry:2.4,h:1.95},{x:-.3,z:-.3,tilt:.26,ry:3.6,h:2.05},
+    {x:.3,z:-.3,tilt:-.26,ry:4.8,h:2.05},{x:0,z:-.48,tilt:.1,ry:5.6,h:2.2},
+    {x:-.58,z:-.12,tilt:.48,ry:.6,h:1.8},{x:.58,z:-.12,tilt:-.48,ry:3.0,h:1.8}];
+  for(const L of layout){
+    const m=proto.clone(true);
+    const k=L.h/size.y;
+    m.scale.setScalar(k);
+    m.position.set(L.x-center.x*k,-1.55-(box.min.y)*k,L.z-center.z*k);
+    const pivot=new THREE.Group();
+    pivot.position.set(L.x,-.2,L.z);
+    m.position.sub(pivot.position);
+    pivot.add(m); pivot.rotation.z=L.tilt; pivot.rotation.x=L.z*.35;
+    m.rotation.y=L.ry;
+    m.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
+    bouquet.add(pivot);
+  }
+},undefined,e=>{document.querySelector('.hint').textContent='模型加载失败：'+e.message;});
+
+/* 点卡片：正对镜头放大 */
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+let cardFocus=false;
+renderer.domElement.addEventListener('click',ev=>{
+  ptr.set(ev.clientX/innerWidth*2-1,-(ev.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ptr,camera);
+  if(ray.intersectObject(card,true).length){
+    cardFocus=!cardFocus; controls.autoRotate=false;
+    if(cardFocus){camera.position.set(.62,.85,2.6);controls.target.set(.62,.78,.55);}
+    else{camera.position.set(0,.6,5.2);controls.target.set(0,.2,0);}
+  }
+});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const t=clock.getElapsedTime();
+  bouquet.rotation.z=Math.sin(t*.8)*.012;
+  bouquet.position.y=Math.sin(t*1.1)*.02;
+  controls.update(); renderer.render(scene,camera);
+});
+</script></body></html>
