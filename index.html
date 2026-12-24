@@ -76,14 +76,18 @@
 
   /* wrapped state */
   .paper {
-    position:absolute; left:50%; bottom:8px; transform:translateX(-50%) translateY(30px) scale(.9);
-    width:260px; height:330px; z-index:6; opacity:0; pointer-events:none;
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%) translateY(30px) scale(.9);
+    width:280px; height:300px; z-index:6; opacity:0; pointer-events:none;
     transition:all .6s cubic-bezier(.34,1.3,.64,1);
+  }
+  .stage.wrapped .bouquet {
+    transform:scale(.8); transform-origin:50% 100%;
+    transition:transform .6s cubic-bezier(.34,1.3,.64,1);
   }
   .paper svg { width:100%; height:100%; overflow:visible; filter:drop-shadow(0 18px 20px rgba(60,45,20,.22)); }
   .stage.wrapped .paper { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
   .stage.wrapped .vase-wrap, .stage.wrapped .shadow { opacity:0; transition:opacity .3s; }
-  .stage.wrapped .stem { bottom:238px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
+  .stage.wrapped .stem { bottom:196px; transition:bottom .6s cubic-bezier(.34,1.3,.64,1); }
 
   /* ---------- flower bar ---------- */
   .bar {
@@ -97,6 +101,18 @@
     display:flex; align-items:center; justify-content:center; transition:transform .15s;
   }
   .round-btn:active { transform:scale(.9); }
+  .round-btn.rolling { animation:diceroll .12s linear infinite; pointer-events:none; }
+  @keyframes diceroll {
+    0% { transform:rotate(-14deg) translateY(0) scale(1.06); }
+    50% { transform:rotate(12deg) translateY(-4px) scale(1.12); }
+    100% { transform:rotate(-14deg) translateY(0) scale(1.06); }
+  }
+  .round-btn.landed { animation:diceland .45s cubic-bezier(.34,1.8,.64,1); }
+  @keyframes diceland {
+    0% { transform:scale(1.35) rotate(10deg); }
+    60% { transform:scale(.92); }
+    100% { transform:scale(1); }
+  }
   .tray {
     flex:1; display:flex; gap:4px; overflow-x:auto; overflow-y:hidden; padding:6px 4px 2px;
     scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;
@@ -105,22 +121,30 @@
   }
   .tray::-webkit-scrollbar { display:none; }
   .pick {
-    flex:0 0 62px; height:84px; border:none; background:transparent; cursor:pointer; border-radius:18px;
+    flex:0 0 64px; height:86px; border:none; background:transparent; cursor:pointer; border-radius:18px;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px;
     transition:background .2s, transform .15s; padding:4px 0 6px; scroll-snap-align:start;
   }
   .pick:hover { background:rgba(255,255,255,.75); }
   .pick:active { transform:scale(.9); }
-  .pick svg { width:44px; height:52px; flex:0 0 52px; overflow:hidden; }
+  .pick .chip {
+    width:52px; height:52px; flex:0 0 52px; border-radius:50%; overflow:hidden;
+    background:radial-gradient(circle at 50% 38%, #fffdf8, #f3ead9);
+    box-shadow:inset 0 0 0 1.5px #eadfc9, 0 3px 10px rgba(60,45,20,.10);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pick .chip svg { width:46px; height:46px; overflow:visible; }
   .pick span { font-size:11px; line-height:1.2; color:#6f675c; font-weight:600; white-space:nowrap; }
 
   /* ---------- note / arrived ---------- */
-  .note-area { padding:10px 24px 0; display:none; }
+  .note-area { padding:6px 24px 0; display:none; position:relative; z-index:30; }
   .note-area textarea {
-    width:100%; border:none; background:transparent; resize:none; outline:none;
-    font:inherit; font-size:30px; font-weight:700; letter-spacing:-.02em; line-height:1.2; color:#111;
-    min-height:110px;
+    width:100%; border:1.5px solid #eadfc9; background:#fffdf8; resize:none; outline:none;
+    font:inherit; font-size:26px; font-weight:700; letter-spacing:-.01em; line-height:1.3; color:#111;
+    min-height:96px; border-radius:20px; padding:16px 18px;
+    box-shadow:0 8px 24px rgba(60,45,20,.10);
   }
+  .note-area textarea:focus { border-color:#c9a06b; }
   .note-area textarea::placeholder { color:#c9c0b0; font-weight:600; }
   .send-row { padding:10px 24px calc(24px + env(safe-area-inset-bottom)); display:none; }
   .send-btn {
@@ -248,7 +272,7 @@
     </div>
 
     <div class="bar" id="bar">
-      <button class="round-btn" id="diceBtn" aria-label="随机来一把">🎲</button>
+      <button class="round-btn" id="diceBtn" aria-label="摇骰子添花">⚂</button>
       <div class="tray" id="tray"></div>
       <button class="round-btn" id="vaseBtn" aria-label="换花瓶">🏺</button>
     </div>
@@ -377,17 +401,44 @@ const AVATAR = `<svg viewBox="0 0 100 100" width="100%" height="100%">
   <circle cx="34" cy="53" r="4.5" fill="#f0a58e" opacity=".7"/><circle cx="66" cy="53" r="4.5" fill="#f0a58e" opacity=".7"/>
   <path d="M18 100 c4-20 16-28 32-28 s28 8 32 28Z" fill="#7c8db0"/></svg>`;
 
-const PAPER = `<svg viewBox="0 0 260 330">
-  <path d="M14 66 L130 318 L246 66 L196 40 L130 92 L64 40Z" fill="#c9a06b"/>
-  <path d="M64 40 L130 92 L130 318 L14 66Z" fill="#bd9257"/>
-  <path d="M196 40 L130 92 L130 318 L246 66Z" fill="#d4ab74"/>
-  <path d="M14 66 L64 40 L130 92 L196 40 L246 66 L216 88 L130 128 L44 88Z" fill="#e2c28c"/>
-  <g transform="translate(130 252)">
-    <path d="M0 0 C-34-26-58-16-52 4 C-47 20-20 16 0 0Z" fill="#c62f3b"/>
-    <path d="M0 0 C34-26 58-16 52 4 C47 20 20 16 0 0Z" fill="#d93a47"/>
-    <path d="M-4 6 L-22 52 L-6 46 L4 58 L6 8Z" fill="#b52834"/>
-    <path d="M6 6 L24 48 L10 44 L2 56 L-2 8Z" fill="#c62f3b"/>
-    <circle r="9" fill="#a81f2c"/>
+const PAPER = `<svg viewBox="0 0 280 300">
+  <defs>
+    <linearGradient id="wpL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d3ae"/><stop offset="1" stop-color="#cda671"/>
+    </linearGradient>
+    <linearGradient id="wpR" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0dcba"/><stop offset="1" stop-color="#d9b57e"/>
+    </linearGradient>
+    <linearGradient id="wpC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c892"/><stop offset="1" stop-color="#c49a5e"/>
+    </linearGradient>
+  </defs>
+  <!-- back sheet peeking behind the flowers -->
+  <path d="M30 78 L140 288 L250 78 L206 30 L140 74 L74 30Z" fill="#f4e7cd"/>
+  <path d="M74 30 L140 74 L140 288 L30 78Z" fill="#ecd9b4"/>
+  <!-- main wrap: left and right folds meeting at the front -->
+  <path d="M18 92 L140 292 L140 108 L66 58Z" fill="url(#wpL)"/>
+  <path d="M262 92 L140 292 L140 108 L214 58Z" fill="url(#wpR)"/>
+  <!-- front centre panel -->
+  <path d="M96 84 L140 112 L184 84 L158 292 L122 292Z" fill="url(#wpC)"/>
+  <!-- fold creases -->
+  <path d="M66 58 L122 292 M214 58 L158 292 M96 84 L140 292 M184 84 L140 292"
+        stroke="#b98f55" stroke-width="1.6" opacity=".45" fill="none"/>
+  <!-- paper grain -->
+  ${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${44+i*6} ${96+i*4} L${118+i*2} 288" stroke="#fff6e2" stroke-width="1" opacity=".28" fill="none"/>`).join('')}
+  ${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${236-i*6} ${96+i*4} L${162-i*2} 288" stroke="#fff6e2" stroke-width="1" opacity=".28" fill="none"/>`).join('')}
+  <!-- top rim shadow where stems enter -->
+  <ellipse cx="140" cy="92" rx="74" ry="16" fill="#a97f49" opacity=".35"/>
+  <!-- ribbon band + bow -->
+  <path d="M104 196 L176 196 L168 226 L112 226Z" fill="#c62f3b"/>
+  <path d="M104 196 L176 196 L174 206 L106 206Z" fill="#d93a47"/>
+  <g transform="translate(140 211)">
+    <path d="M0 0 C-36-28-62-18-55 3 C-50 21-21 17 0 0Z" fill="#c62f3b"/>
+    <path d="M0 0 C36-28 62-18 55 3 C50 21 21 17 0 0Z" fill="#d93a47"/>
+    <path d="M-4 6 L-24 56 L-7 49 L4 62 L6 8Z" fill="#b52834"/>
+    <path d="M6 6 L26 52 L11 47 L2 60 L-2 8Z" fill="#c62f3b"/>
+    <circle r="9.5" fill="#a81f2c"/>
+    <circle cx="-3" cy="-3" r="3" fill="#e05866"/>
   </g></svg>`;
 
 /* ================= state ================= */
@@ -404,7 +455,7 @@ renderVase();
 FLOWERS.forEach(f => {
   const b = document.createElement('button');
   b.className = 'pick';
-  b.innerHTML = `<svg viewBox="18 14 84 104">${f.draw()}</svg><span>${f.name}</span>`;
+  b.innerHTML = `<span class="chip"><svg viewBox="14 22 92 92">${f.draw()}</svg></span><span>${f.name}</span>`;
   b.onclick = () => addStem(f);
   $('tray').appendChild(b);
 });
@@ -462,16 +513,31 @@ function cycleVase() {
 $('vaseBtn').onclick = cycleVase;
 $('vaseWrap').onclick = cycleVase;
 
+const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+let diceRolling = false;
 $('diceBtn').onclick = () => {
-  if (stage !== 'pick') return;
-  const count = 3 + Math.floor(Math.random()*4);
-  let i = 0;
-  const tick = () => {
-    if (i++ >= count) return;
-    addStem(FLOWERS[Math.floor(Math.random()*FLOWERS.length)]);
-    setTimeout(tick, 190);
-  };
-  tick();
+  if (stage !== 'pick' || diceRolling) return;
+  diceRolling = true;
+  const btn = $('diceBtn');
+  btn.classList.remove('landed'); btn.classList.add('rolling');
+  const count = 1 + Math.floor(Math.random()*6);   // 1-6 点
+  let ticks = 0;
+  const spin = setInterval(() => {
+    btn.textContent = DICE_FACES[Math.floor(Math.random()*6)];
+    if (++ticks < 11) return;
+    clearInterval(spin);
+    btn.classList.remove('rolling');
+    btn.textContent = DICE_FACES[count-1];          // 最终几点朝上
+    btn.classList.add('landed');
+    toast(`摇出 ${count} 点，为她添 ${count} 枝花`);
+    let i = 0;
+    const tick = () => {
+      if (i++ >= count) { diceRolling = false; return; }
+      addStem(FLOWERS[Math.floor(Math.random()*FLOWERS.length)]);
+      setTimeout(tick, 200);
+    };
+    setTimeout(tick, 260);
+  }, 75);
 };
 
 let toastTimer;
