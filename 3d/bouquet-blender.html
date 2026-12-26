@@ -89,7 +89,7 @@ card.position.set(.62,.78,.55); card.rotation.set(-.12,-.35,.08);
 bouquet.add(card);
 
 /* 玫瑰实例：扇形组装 */
-new GLTFLoader().load('rose-blender.glb?v=2',g=>{
+new GLTFLoader().load('rose-blender.glb?v=3',g=>{
   const proto=g.scene;
   const box=new THREE.Box3().setFromObject(proto);
   const size=box.getSize(new THREE.Vector3());
